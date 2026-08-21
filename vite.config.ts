@@ -54,5 +54,8 @@ export default defineConfig({
   server: {
     host: true,
     port: 5180,
+    // Fail loudly instead of silently sliding to 5181, so the address the
+    // launcher scripts open is always the address the server is on.
+    strictPort: true,
   },
 })

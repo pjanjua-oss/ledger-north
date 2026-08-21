@@ -1,0 +1,54 @@
+@echo off
+rem Serves the app over HTTPS on your home network so an iPhone can install it.
+rem iOS refuses to register a service worker over plain HTTP, so this is the
+rem only way to add the app to the Home Screen from a phone on the same Wi-Fi.
+setlocal
+cd /d "%~dp0"
+
+where npm >nul 2>&1 || goto :nonode
+
+rem node_modules has no package.json of its own; the vite launcher is the thing
+rem we actually need, so test for that instead.
+if not exist "node_modules\.bin\vite.cmd" (
+  echo.
+  echo   First run - installing dependencies. This takes a minute.
+  echo.
+  call npm install || goto :installfailed
+)
+
+echo.
+echo   Personnel Expense Tracker - iPhone mode
+echo   -------------------------------------------
+echo   The https:// address for your phone is printed below.
+echo.
+echo   On the iPhone, in SAFARI (no other browser can install it):
+echo     1. Open that address
+echo     2. Certificate warning: Show Details, then visit this website
+echo     3. Share button, then Add to Home Screen
+echo     4. Open it from the new icon, not from Safari
+echo.
+echo   Your PC and phone must be on the same Wi-Fi, and this
+echo   window must stay open.
+echo.
+
+call npm run dev:https
+
+echo.
+echo   Server stopped.
+pause
+exit /b 0
+
+:nonode
+echo.
+echo   Node.js is not installed, or npm is not on the PATH.
+echo   Install Node.js from https://nodejs.org and run this again.
+echo.
+pause
+exit /b 1
+
+:installfailed
+echo.
+echo   Installing dependencies failed. Check the messages above.
+echo.
+pause
+exit /b 1

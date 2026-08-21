@@ -6,6 +6,15 @@ server, no account, and no network call at runtime.
 
 ## Running it
 
+Double-click **`Start Expense Tracker.bat`** — it installs dependencies on first run,
+starts the server, and opens the app in your browser. Leave the window open while you use
+it; closing it stops the server.
+
+For the phone, double-click **`Start for iPhone.bat`** instead — see
+[Getting it onto an iPhone](#getting-it-onto-an-iphone) below.
+
+From a terminal, the equivalent is:
+
 ```bash
 npm install
 npm run dev
@@ -21,9 +30,7 @@ npm run dev
 
 ## Getting it onto an iPhone
 
-```bash
-npm run dev:https
-```
+Double-click **`Start for iPhone.bat`** (or run `npm run dev:https`).
 
 It prints a `https://192.168.x.x:5180/` address. Open that in **Safari** on the phone —
 Chrome and Firefox on iOS can't install web apps, only Safari can. Safari will warn about
