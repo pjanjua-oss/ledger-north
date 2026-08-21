@@ -1,0 +1,197 @@
+import { useMemo, useState } from 'react'
+import { useStore } from '../data/storeContext'
+import { buildPdf, entriesToCsv, shareOrDownload } from '../domain/export'
+import { money, monthLabel, todayISO } from '../domain/money'
+import { inRange, rangePresets, summarize, type DateRange } from '../domain/report'
+
+interface Props {
+  onToast: (message: string) => void
+}
+
+export function ReportsScreen({ onToast }: Props) {
+  const { entries, settings } = useStore()
+  const presets = useMemo(() => rangePresets(todayISO()), [])
+  const [presetId, setPresetId] = useState('month')
+  const [custom, setCustom] = useState<DateRange | null>(null)
+  const [busy, setBusy] = useState('')
+
+  const range = custom ?? presets.find((preset) => preset.id === presetId)!.range
+  const scoped = useMemo(() => entries.filter((entry) => inRange(entry, range)), [entries, range])
+  const totals = useMemo(() => summarize(scoped), [scoped])
+  const maxCategory = totals.byCategory[0]?.total ?? 1
+  const maxMonth = Math.max(1, ...totals.byMonth.map((month) => month.total))
+
+  const rangeLabel = custom
+    ? `${range.from} → ${range.to}`
+    : presets.find((preset) => preset.id === presetId)!.label
+
+  async function exportCsv() {
+    setBusy('csv')
+    try {
+      const blob = new Blob([entriesToCsv(scoped)], { type: 'text/csv;charset=utf-8' })
+      await shareOrDownload(blob, `expenses-${range.from}-to-${range.to}.csv`, 'Expense export')
+      onToast(`Exported ${scoped.length} entries to CSV`)
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function exportPdf() {
+    setBusy('pdf')
+    try {
+      const blob = await buildPdf(scoped, range, settings)
+      await shareOrDownload(blob, `expense-report-${range.from}-to-${range.to}.pdf`, 'Expense report')
+      onToast('Expense report ready')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <div className="screen">
+      <div className="chips" style={{ marginBottom: 12 }}>
+        {presets.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            className="chip"
+            aria-pressed={!custom && presetId === preset.id}
+            onClick={() => {
+              setCustom(null)
+              setPresetId(preset.id)
+            }}
+          >
+            {preset.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={Boolean(custom)}
+          onClick={() => setCustom(custom ? null : { from: `${todayISO().slice(0, 7)}-01`, to: todayISO() })}
+        >
+          Custom
+        </button>
+      </div>
+
+      {custom && (
+        <div className="card">
+          <div className="row">
+            <label className="field" style={{ marginBottom: 0 }}>
+              <span>From</span>
+              <input
+                type="date"
+                value={custom.from}
+                onChange={(event) => setCustom({ ...custom, from: event.target.value })}
+              />
+            </label>
+            <label className="field" style={{ marginBottom: 0 }}>
+              <span>To</span>
+              <input
+                type="date"
+                value={custom.to}
+                onChange={(event) => setCustom({ ...custom, to: event.target.value })}
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      <div className="stats">
+        <div className="stat">
+          <div className="k">Total spend</div>
+          <div className="v">{money(totals.total)}</div>
+        </div>
+        <div className="stat">
+          <div className="k">Deductible</div>
+          <div className="v">{money(totals.deductible)}</div>
+        </div>
+        <div className="stat">
+          <div className="k">GST/HST to claim</div>
+          <div className="v sm">{money(totals.taxRecoverable)}</div>
+        </div>
+        <div className="stat">
+          <div className="k">Unreimbursed</div>
+          <div className="v sm">{money(totals.unreimbursed)}</div>
+        </div>
+      </div>
+
+      {totals.km > 0 && (
+        <div className="card">
+          <h2>Mileage</h2>
+          <div className="spread">
+            <span>{totals.km.toLocaleString('en-CA')} km logged</span>
+            <span className="muted">{rangeLabel}</span>
+          </div>
+          {totals.km > settings.mileageTierThresholdKm && (
+            <p className="tiny muted" style={{ marginBottom: 0 }}>
+              Past {settings.mileageTierThresholdKm.toLocaleString('en-CA')} km — CRA's lower
+              per-km rate applies to the excess. Adjust the rate in Settings before logging more.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="card">
+        <h2>By category · {rangeLabel}</h2>
+        {totals.byCategory.length === 0 ? (
+          <p className="muted tiny" style={{ margin: 0 }}>
+            Nothing recorded in this period.
+          </p>
+        ) : (
+          totals.byCategory.map((row) => (
+            <div className="bar-row" key={row.categoryId}>
+              <div className="spread">
+                <span>
+                  {row.emoji} {row.label} <span className="muted tiny">({row.count})</span>
+                </span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{money(row.total)}</span>
+              </div>
+              <div className="track">
+                <i style={{ width: `${Math.max(3, (row.total / maxCategory) * 100)}%` }} />
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {totals.byMonth.length > 1 && (
+        <div className="card">
+          <h2>By month</h2>
+          {totals.byMonth.map((row) => (
+            <div className="bar-row" key={row.month}>
+              <div className="spread">
+                <span>{monthLabel(row.month)}</span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{money(row.total)}</span>
+              </div>
+              <div className="track">
+                <i style={{ width: `${Math.max(3, (row.total / maxMonth) * 100)}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="card">
+        <h2>Export</h2>
+        <div className="row">
+          <button type="button" className="btn" disabled={!scoped.length || busy !== ''} onClick={exportCsv}>
+            {busy === 'csv' ? 'Working…' : '⬇︎ CSV'}
+          </button>
+          <button
+            type="button"
+            className="btn primary"
+            disabled={!scoped.length || busy !== ''}
+            onClick={exportPdf}
+          >
+            {busy === 'pdf' ? 'Working…' : '📄 PDF report'}
+          </button>
+        </div>
+        <p className="tiny muted" style={{ marginBottom: 0, marginTop: 10 }}>
+          {scoped.length} entries in range. On a phone this opens the share sheet so you can email
+          the file to your bookkeeper.
+        </p>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,116 @@
+import type { Entry, LearnedRule, Receipt, Settings } from '../domain/types'
+
+/**
+ * Everything lives in IndexedDB on this device. No server, no account, no
+ * network - which is also why the export screens matter: they are the only way
+ * data leaves the phone.
+ */
+
+const DB_NAME = 'petr'
+const DB_VERSION = 1
+
+const STORE_ENTRIES = 'entries'
+const STORE_RECEIPTS = 'receipts'
+const STORE_LEARNED = 'learned'
+const STORE_META = 'meta'
+
+let dbPromise: Promise<IDBDatabase> | null = null
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise
+  dbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION)
+    request.onupgradeneeded = () => {
+      const db = request.result
+      if (!db.objectStoreNames.contains(STORE_ENTRIES)) {
+        const store = db.createObjectStore(STORE_ENTRIES, { keyPath: 'id' })
+        store.createIndex('date', 'date')
+        store.createIndex('categoryId', 'categoryId')
+      }
+      if (!db.objectStoreNames.contains(STORE_RECEIPTS)) {
+        db.createObjectStore(STORE_RECEIPTS, { keyPath: 'id' })
+      }
+      if (!db.objectStoreNames.contains(STORE_LEARNED)) {
+        db.createObjectStore(STORE_LEARNED, { keyPath: 'key' })
+      }
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META)
+      }
+    }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+    request.onblocked = () => reject(new Error('Database upgrade blocked by another open tab'))
+  })
+  return dbPromise
+}
+
+function run<T>(
+  store: string,
+  mode: IDBTransactionMode,
+  work: (store: IDBObjectStore) => IDBRequest,
+): Promise<T> {
+  return openDb().then(
+    (db) =>
+      new Promise<T>((resolve, reject) => {
+        const tx = db.transaction(store, mode)
+        const request = work(tx.objectStore(store))
+        request.onsuccess = () => resolve(request.result as T)
+        request.onerror = () => reject(request.error)
+        tx.onabort = () => reject(tx.error)
+      }),
+  )
+}
+
+export const entriesRepo = {
+  all: () => run<Entry[]>(STORE_ENTRIES, 'readonly', (s) => s.getAll()),
+  put: (entry: Entry) => run<IDBValidKey>(STORE_ENTRIES, 'readwrite', (s) => s.put(entry)),
+  remove: (id: string) => run<undefined>(STORE_ENTRIES, 'readwrite', (s) => s.delete(id)),
+  clear: () => run<undefined>(STORE_ENTRIES, 'readwrite', (s) => s.clear()),
+}
+
+export const receiptsRepo = {
+  get: (id: string) => run<Receipt | undefined>(STORE_RECEIPTS, 'readonly', (s) => s.get(id)),
+  put: (receipt: Receipt) => run<IDBValidKey>(STORE_RECEIPTS, 'readwrite', (s) => s.put(receipt)),
+  remove: (id: string) => run<undefined>(STORE_RECEIPTS, 'readwrite', (s) => s.delete(id)),
+  all: () => run<Receipt[]>(STORE_RECEIPTS, 'readonly', (s) => s.getAll()),
+  clear: () => run<undefined>(STORE_RECEIPTS, 'readwrite', (s) => s.clear()),
+}
+
+export const learnedRepo = {
+  all: () => run<LearnedRule[]>(STORE_LEARNED, 'readonly', (s) => s.getAll()),
+  put: (rule: LearnedRule) => run<IDBValidKey>(STORE_LEARNED, 'readwrite', (s) => s.put(rule)),
+  remove: (key: string) => run<undefined>(STORE_LEARNED, 'readwrite', (s) => s.delete(key)),
+  clear: () => run<undefined>(STORE_LEARNED, 'readwrite', (s) => s.clear()),
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  province: 'ON',
+  gstRegistrant: true,
+  taxEnteredAs: 'included',
+  // CRA automobile allowance rates, 2025: 72c/km on the first 5,000 km, 66c
+  // after. Editable in Settings so a new year is a one-field fix.
+  mileageRatePerKm: 72,
+  mileageRateTier2: 66,
+  mileageTierThresholdKm: 5000,
+  perDiemRate: 6900,
+  preparerName: '',
+  businessName: '',
+  autoCategorize: true,
+}
+
+export const settingsRepo = {
+  async get(): Promise<Settings> {
+    const stored = await run<Partial<Settings> | undefined>(STORE_META, 'readonly', (s) =>
+      s.get('settings'),
+    )
+    return { ...DEFAULT_SETTINGS, ...(stored ?? {}) }
+  },
+  put: (settings: Settings) =>
+    run<IDBValidKey>(STORE_META, 'readwrite', (s) => s.put(settings, 'settings')),
+}
+
+export async function estimateUsage(): Promise<{ usage: number; quota: number } | null> {
+  if (!navigator.storage?.estimate) return null
+  const { usage = 0, quota = 0 } = await navigator.storage.estimate()
+  return { usage, quota }
+}

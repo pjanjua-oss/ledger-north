@@ -1,59 +1,45 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import electron from 'vite-plugin-electron/simple';
-import renderer from 'vite-plugin-electron-renderer';
-import path from 'node:path';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  resolve: {
-    alias: {
-      '@shared': path.resolve(__dirname, 'src/shared'),
-      '@renderer': path.resolve(__dirname, 'src/renderer'),
-    },
-  },
   plugins: [
     react(),
-    electron({
-      main: {
-        entry: path.join(__dirname, 'src/main/index.ts'),
-        vite: {
-          root: __dirname,
-          resolve: {
-            alias: {
-              '@shared': path.resolve(__dirname, 'src/shared'),
-            },
-          },
-          build: {
-            outDir: path.resolve(__dirname, 'dist-electron/main'),
-            rollupOptions: {
-              external: ['better-sqlite3'],
-            },
-          },
-        },
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/apple-touch-icon.png'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // Receipts can make the precache large; keep the cap generous.
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
-      preload: {
-        input: path.join(__dirname, 'src/preload/index.ts'),
-        vite: {
-          root: __dirname,
-          resolve: {
-            alias: {
-              '@shared': path.resolve(__dirname, 'src/shared'),
-            },
+      manifest: {
+        name: 'Personnel Expense Tracker and Recorder',
+        short_name: 'Expenses',
+        description:
+          'Log expenses, capture receipts, track mileage and per diems, and export reports - all stored on this device.',
+        theme_color: '#0f172a',
+        background_color: '#0f172a',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        scope: '/',
+        categories: ['finance', 'productivity', 'business'],
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: '/icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
-          build: {
-            outDir: path.resolve(__dirname, 'dist-electron/preload'),
-          },
-        },
+        ],
       },
-      renderer: {},
     }),
-    renderer(),
   ],
-  root: 'src/renderer',
-  publicDir: path.resolve(__dirname, 'public'),
-  base: './',
-  build: {
-    outDir: path.resolve(__dirname, 'dist'),
-    emptyOutDir: true,
+  server: {
+    host: true,
+    port: 5180,
   },
-});
+})
