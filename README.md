@@ -47,8 +47,25 @@ what prevents your expense history from evaporating. The app checks this on laun
 once with the install instructions, and shows the current state under
 Settings → Storage safety. Keep backups regardless.
 
-For something permanent, build and host `dist/` on any static HTTPS host; no server-side
-component is needed.
+### Hosting it properly
+
+The LAN route above needs the PC switched on, a firewall rule, and a certificate warning
+every session. Hosting `dist/` on a static HTTPS host removes all three, and the app then
+installs from a normal URL and runs with the PC off. There is no server-side component, so
+any static host works and the free tier of any of them is ample — the whole app is under
+3 MB.
+
+The repo carries [`netlify.toml`](netlify.toml) (build command, caching and security
+headers) and a [GitHub Pages workflow](.github/workflows/deploy-pages.yml). For Netlify,
+the first deploy is easiest by dragging `dist/` onto <https://app.netlify.com/drop>. After
+that, `npm run deploy` publishes an update in one command — it needs
+`npx netlify-cli login` once first.
+
+**What "private" means here.** Expense data never leaves the device under any hosting
+arrangement; the server only ever holds the app itself. Deploying from a folder or a
+private repo keeps the source private too. Putting a login in front of the *page* is a
+separate thing and is a paid feature on most hosts — Cloudflare Pages with Cloudflare
+Access is the usual free way to get it.
 
 ### What the iOS support actually involves
 

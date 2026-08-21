@@ -11,7 +11,9 @@
     "icons": "node scripts/render-icons.mjs",
     "dev:https": "node scripts/dev-https.mjs",
     "preview:https": "node scripts/dev-https.mjs --preview",
-    "shortcuts": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcuts.ps1"
+    "shortcuts": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcuts.ps1",
+    "deploy": "npm run build && npx --yes netlify-cli deploy --prod --dir=dist",
+    "deploy:preview": "npm run build && npx --yes netlify-cli deploy --dir=dist"
   },
   "dependencies": {
     "jspdf": "^2.5.2",
