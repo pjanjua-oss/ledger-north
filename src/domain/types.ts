@@ -137,4 +137,12 @@ export interface Settings {
   autoCategorize: boolean
   /** Category ids the user starred, shown first in the picker. */
   favoriteCategories: string[]
+  /**
+   * Where the wish list is sent. Defaults are baked into the build so a copy of
+   * the app handed to someone else already knows where feedback goes.
+   */
+  feedbackEmail: string
+  feedbackWhatsapp: string
+  feedbackSms: string
+  feedbackName: string
 }

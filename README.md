@@ -1,4 +1,4 @@
-# Personnel Expense Tracker and Recorder
+# Expense Tracker
 
 A mobile-first, installable expense app. Everything — entries, receipt photos, the
 categorization rules it learns from you — lives in IndexedDB on the phone. There is no
@@ -30,7 +30,8 @@ npm run dev
 | `npm run dev:https` | Same, over HTTPS on the LAN (port 5181) |
 | `npm run build` | Type-check, bundle, and generate the service worker into `dist/` |
 | `npm run preview:https` | Serve the built output over HTTPS, closest to what ships |
-| `npm run icons` | Regenerate `public/icons/*.png` from `scripts/make-icons.mjs` |
+| `npm run icons` | Re-render the icons from `src/assets/logo.svg` |
+| `npm run deploy` | Build and publish to Netlify |
 
 ## Getting it onto an iPhone
 

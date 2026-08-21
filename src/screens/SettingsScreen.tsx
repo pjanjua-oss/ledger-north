@@ -66,6 +66,51 @@ export function SettingsScreen({ onToast, onOpenWishlist }: Props) {
       </div>
 
       <div className="card">
+        <h2>Where feedback goes</h2>
+        <p className="tiny muted" style={{ marginTop: 0 }}>
+          Set once by whoever hands out the app. Anyone using it can then send a request from
+          the wish list without knowing your details or having to phone you.
+        </p>
+        <label className="field">
+          <span>WhatsApp number (with country code, e.g. 14165551234)</span>
+          <input
+            inputMode="tel"
+            defaultValue={settings.feedbackWhatsapp}
+            placeholder="14165551234"
+            onBlur={(event) =>
+              void updateSettings({ feedbackWhatsapp: event.target.value.replace(/\D/g, '') })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Email</span>
+          <input
+            type="email"
+            inputMode="email"
+            defaultValue={settings.feedbackEmail}
+            placeholder="you@example.com"
+            onBlur={(event) => void updateSettings({ feedbackEmail: event.target.value.trim() })}
+          />
+        </label>
+        <label className="field">
+          <span>Text message number (optional)</span>
+          <input
+            inputMode="tel"
+            defaultValue={settings.feedbackSms}
+            onBlur={(event) => void updateSettings({ feedbackSms: event.target.value.trim() })}
+          />
+        </label>
+        <label className="field" style={{ marginBottom: 0 }}>
+          <span>Your name, as users will see it</span>
+          <input
+            defaultValue={settings.feedbackName}
+            placeholder="the developer"
+            onBlur={(event) => void updateSettings({ feedbackName: event.target.value.trim() })}
+          />
+        </label>
+      </div>
+
+      <div className="card">
         <h2>Auto-categorization</h2>
         <label className="spread">
           <span>Suggest a category as I type the merchant</span>

@@ -3,7 +3,8 @@ import { wishesRepo } from '../data/db'
 import { useStore } from '../data/storeContext'
 import { shareOrDownload } from '../domain/export'
 import { formatDate, todayISO, uid } from '../domain/money'
-import { PRIORITIES, priorityLabel, wishlistToText, type WishItem } from '../domain/wishlist'
+import { PRIORITIES, priorityLabel, type WishItem } from '../domain/wishlist'
+import { buildFeedbackBody, mailtoLink, smsLink, whatsappLink } from '../domain/feedback'
 
 interface Props {
   onToast: (message: string) => void
@@ -54,21 +55,47 @@ export function WishlistScreen({ onToast, onBack }: Props) {
     setItems((current) => current.filter((item) => item.id !== id))
   }
 
-  async function send() {
+  /** Mark everything as sent once a send route has actually been opened. */
+  async function markSent() {
+    const open = items.filter((item) => item.status === 'open')
+    if (!open.length) return
+    await Promise.all(open.map((item) => wishesRepo.put({ ...item, status: 'sent' })))
+    setItems((current) =>
+      current.map((item) => (item.status === 'open' ? { ...item, status: 'sent' } : item)),
+    )
+  }
+
+  const body = useMemo(() => buildFeedbackBody(sorted), [sorted])
+
+  async function sendWhatsapp() {
+    // Opened in a new tab: from an installed PWA a same-tab navigation would
+    // leave the app sitting on WhatsApp with no way back.
+    window.open(whatsappLink(settings.feedbackWhatsapp, body), '_blank')
+    await markSent()
+    onToast('Opening WhatsApp')
+  }
+
+  async function sendEmail() {
+    location.href = mailtoLink(
+      settings.feedbackEmail,
+      'Expense Tracker — feature requests',
+      body,
+    )
+    await markSent()
+  }
+
+  async function sendSms() {
+    location.href = smsLink(settings.feedbackSms, body)
+    await markSent()
+  }
+
+  async function share() {
     if (!items.length) return
     setBusy(true)
     try {
-      const body = wishlistToText(sorted)
       const blob = new Blob([body], { type: 'text/plain;charset=utf-8' })
       await shareOrDownload(blob, `expense-tracker-wishlist-${todayISO()}.txt`, 'Feature requests')
-      await Promise.all(
-        items
-          .filter((item) => item.status === 'open')
-          .map((item) => wishesRepo.put({ ...item, status: 'sent' })),
-      )
-      setItems((current) =>
-        current.map((item) => (item.status === 'open' ? { ...item, status: 'sent' } : item)),
-      )
+      await markSent()
       onToast('Wish list ready to send')
     } finally {
       setBusy(false)
@@ -80,8 +107,9 @@ export function WishlistScreen({ onToast, onBack }: Props) {
       <div className="card">
         <h2>What would make this better?</h2>
         <p className="tiny muted" style={{ marginTop: 0 }}>
-          Anything missing, awkward, or worth adding — write it here. Nothing is sent
-          anywhere on its own; when you're ready, tap Send and choose email or Messages.
+          Anything missing, awkward, or worth adding — write it here, then send it straight to{' '}
+          {settings.feedbackName || 'the developer'} on WhatsApp. No phone call needed, and you
+          keep a copy of everything you've asked for.
         </p>
 
         <label className="field">
@@ -160,18 +188,51 @@ export function WishlistScreen({ onToast, onBack }: Props) {
       <div className="card">
         <h2>Send it</h2>
         <p className="tiny muted" style={{ marginTop: 0 }}>
-          This app keeps everything on your device, so a request can't reach the developer by
-          itself. Sending opens the share sheet with the list as plain text — email it, text
-          it, whatever is easiest.
+          Pick how to send — the message is written for you and already addressed to{' '}
+          {settings.feedbackName || 'the developer'}. Nothing is sent until you press send in
+          WhatsApp, Mail or Messages, and you'll see exactly what goes.
         </p>
+
+        {settings.feedbackWhatsapp && (
+          <button
+            type="button"
+            className="btn primary block"
+            style={{ marginBottom: 10 }}
+            disabled={!items.length}
+            onClick={sendWhatsapp}
+          >
+            💬 Send on WhatsApp
+          </button>
+        )}
+
+        <div className="row" style={{ marginBottom: 10 }}>
+          {settings.feedbackEmail && (
+            <button type="button" className="btn" disabled={!items.length} onClick={sendEmail}>
+              ✉️ Email
+            </button>
+          )}
+          {settings.feedbackSms && (
+            <button type="button" className="btn" disabled={!items.length} onClick={sendSms}>
+              💬 Text
+            </button>
+          )}
+        </div>
+
         <button
           type="button"
-          className="btn primary block"
+          className="btn ghost block"
           disabled={!items.length || busy}
-          onClick={send}
+          onClick={share}
         >
-          {busy ? 'Preparing…' : `Send ${items.length} request${items.length === 1 ? '' : 's'}`}
+          {busy ? 'Preparing…' : 'Other… (share as a file)'}
         </button>
+
+        {!settings.feedbackWhatsapp && !settings.feedbackEmail && !settings.feedbackSms && (
+          <p className="tiny muted" style={{ marginBottom: 0, marginTop: 10 }}>
+            No contact is set for this app yet, so only the share option is available. Whoever
+            set it up can add a WhatsApp number or email under Settings → Where feedback goes.
+          </p>
+        )}
       </div>
 
       <button type="button" className="btn ghost block" onClick={onBack}>

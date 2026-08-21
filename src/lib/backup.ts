@@ -2,6 +2,8 @@ import { entriesRepo, learnedRepo, receiptsRepo, settingsRepo } from '../data/db
 import type { Entry, LearnedRule, Settings } from '../domain/types'
 
 interface BackupFile {
+  /** Format marker, deliberately unchanged by the rename - older backups must
+   *  still restore. */
   app: string
   version: number
   exportedAt: string
@@ -67,7 +69,7 @@ export interface RestoreResult {
 export async function restoreBackup(file: File): Promise<RestoreResult> {
   const parsed = JSON.parse(await file.text()) as BackupFile
   if (parsed?.app !== 'personnel-expense-tracker' || !Array.isArray(parsed.entries)) {
-    throw new Error('That file is not a Personnel Expense Tracker backup.')
+    throw new Error('That file is not an Expense Tracker backup.')
   }
 
   await Promise.all(parsed.entries.map((entry) => entriesRepo.put(entry)))

@@ -38,7 +38,7 @@ export default defineConfig({
       // install and offline behaviour can only be tested against a build.
       devOptions: { enabled: useHttps, type: 'module' },
       manifest: {
-        name: 'Personnel Expense Tracker and Recorder',
+        name: 'Expense Tracker',
         short_name: 'Expenses',
         description:
           'Log expenses, capture receipts, track mileage and per diems, and export reports - all stored on this device.',

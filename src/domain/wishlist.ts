@@ -32,7 +32,7 @@ export function priorityLabel(id: WishItem['priority']): string {
 }
 
 /** Plain text, because it has to survive being pasted into an email or a text. */
-export function wishlistToText(items: WishItem[], appName = 'Personnel Expense Tracker'): string {
+export function wishlistToText(items: WishItem[], appName = 'Expense Tracker'): string {
   const lines = [`${appName} — feature requests`, '']
   const order: WishItem['priority'][] = ['blocking', 'useful', 'nice']
 

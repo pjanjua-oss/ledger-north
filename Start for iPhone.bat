@@ -30,7 +30,7 @@ echo.
 call npm run build || goto :buildfailed
 
 echo.
-echo   Personnel Expense Tracker - iPhone mode
+echo   Expense Tracker - iPhone mode
 echo   ---------------------------------------------------
 echo   The https:// address for your phone is printed below.
 echo.

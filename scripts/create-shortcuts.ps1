@@ -18,7 +18,7 @@ $shortcuts = @(
     @{
         Name        = 'Expense Tracker.lnk'
         Target      = Join-Path $projectDir 'Start Expense Tracker.bat'
-        Note        = 'Run the Personnel Expense Tracker on this PC'
+        Note        = 'Run Expense Tracker on this PC'
         WindowStyle = 7
     },
     @{

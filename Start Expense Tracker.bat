@@ -25,7 +25,7 @@ if not exist "node_modules\.bin\vite.cmd" (
 )
 
 echo.
-echo   Personnel Expense Tracker
+echo   Expense Tracker
 echo   ---------------------------------------------------
 echo   The app is opening in its own window.
 echo.

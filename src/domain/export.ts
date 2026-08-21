@@ -213,7 +213,7 @@ export async function buildPdf(
   doc.setFontSize(10)
   doc.setTextColor(90)
   const heading = [
-    pdfSafe(settings.businessName || settings.preparerName || 'Personnel Expense Tracker'),
+    pdfSafe(settings.businessName || settings.preparerName || 'Expense Tracker'),
     `${formatDate(range.from)} to ${formatDate(range.to)}`,
     `${totals.count} ${totals.count === 1 ? 'entry' : 'entries'} - ${money(totals.total)} total`,
   ]

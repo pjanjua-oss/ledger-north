@@ -1,5 +1,11 @@
 import type { Entry, LearnedRule, Receipt, Settings } from '../domain/types'
 import type { WishItem } from '../domain/wishlist'
+import {
+  DEFAULT_FEEDBACK_EMAIL,
+  DEFAULT_FEEDBACK_NAME,
+  DEFAULT_FEEDBACK_SMS,
+  DEFAULT_FEEDBACK_WHATSAPP,
+} from '../domain/feedback'
 
 /**
  * Everything lives in IndexedDB on this device. No server, no account, no
@@ -111,6 +117,10 @@ export const DEFAULT_SETTINGS: Settings = {
   businessName: '',
   autoCategorize: true,
   favoriteCategories: ['meals', 'fuel', 'office', 'groceries', 'phone'],
+  feedbackEmail: DEFAULT_FEEDBACK_EMAIL,
+  feedbackWhatsapp: DEFAULT_FEEDBACK_WHATSAPP,
+  feedbackSms: DEFAULT_FEEDBACK_SMS,
+  feedbackName: DEFAULT_FEEDBACK_NAME,
 }
 
 export const settingsRepo = {
