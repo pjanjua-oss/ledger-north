@@ -10,9 +10,10 @@ import { ensurePersistentStorage, isIOS, isStandalone, type StorageStatus } from
 
 interface Props {
   onToast: (message: string) => void
+  onOpenWishlist: () => void
 }
 
-export function SettingsScreen({ onToast }: Props) {
+export function SettingsScreen({ onToast, onOpenWishlist }: Props) {
   const { settings, updateSettings, learned, forgetRule, entries, reload } = useStore()
   const [storage, setStorage] = useState<StorageStatus | null>(null)
   const [includeReceipts, setIncludeReceipts] = useState(true)
@@ -53,6 +54,17 @@ export function SettingsScreen({ onToast }: Props) {
 
   return (
     <div className="screen">
+      <div className="card">
+        <h2>Wish list</h2>
+        <p className="tiny muted" style={{ marginTop: 0 }}>
+          Missing something, or want it to work differently? Write it down here. Requests stay
+          on this device until you choose to send them.
+        </p>
+        <button type="button" className="btn primary block" onClick={onOpenWishlist}>
+          ✨ Open the wish list
+        </button>
+      </div>
+
       <div className="card">
         <h2>Auto-categorization</h2>
         <label className="spread">

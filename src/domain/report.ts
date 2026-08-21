@@ -1,4 +1,4 @@
-import { CATEGORY_BY_ID, categoryLabel } from './categories'
+import { CATEGORY_BY_ID, categoryPath, rootCategoryId } from './categories'
 import type { Entry } from './types'
 
 export interface DateRange {
@@ -31,11 +31,23 @@ export interface ReportTotals {
   billable: number
   unreimbursed: number
   km: number
+  /** Business spending only - what a return or an expense claim is built from. */
+  businessTotal: number
+  /** Household spending, tracked in the same ledger but never deductible. */
+  personalTotal: number
   byCategory: CategoryTotal[]
   byMonth: { month: string; total: number }[]
 }
 
-export function summarize(entries: Entry[]): ReportTotals {
+export interface SummaryOptions {
+  /**
+   * Roll subcategories up into their parent, so a report reads
+   * "Utilities $840" rather than five separate utility lines.
+   */
+  rollUp?: boolean
+}
+
+export function summarize(entries: Entry[], options: SummaryOptions = {}): ReportTotals {
   const byCategory = new Map<string, CategoryTotal>()
   const byMonth = new Map<string, number>()
 
@@ -49,6 +61,8 @@ export function summarize(entries: Entry[]): ReportTotals {
     billable: 0,
     unreimbursed: 0,
     km: 0,
+    businessTotal: 0,
+    personalTotal: 0,
     byCategory: [],
     byMonth: [],
   }
@@ -69,11 +83,18 @@ export function summarize(entries: Entry[]): ReportTotals {
     if (entry.billable) totals.billable += entry.total
     if (!entry.reimbursed) totals.unreimbursed += entry.total
     totals.km += entry.mileage?.km ?? 0
+    if (category?.scope === 'personal') totals.personalTotal += entry.total
+    else totals.businessTotal += entry.total
 
-    const bucket = byCategory.get(entry.categoryId) ?? {
-      categoryId: entry.categoryId,
-      label: categoryLabel(entry.categoryId),
-      emoji: category?.emoji ?? '❓',
+    // Roll up to the parent when asked, so subcategories aggregate instead of
+    // fragmenting the report into a dozen near-empty lines.
+    const bucketId = options.rollUp ? rootCategoryId(entry.categoryId) : entry.categoryId
+    const bucket = byCategory.get(bucketId) ?? {
+      categoryId: bucketId,
+      label: options.rollUp
+        ? (CATEGORY_BY_ID.get(bucketId)?.label ?? 'Uncategorized')
+        : categoryPath(entry.categoryId),
+      emoji: CATEGORY_BY_ID.get(bucketId)?.emoji ?? '❓',
       count: 0,
       total: 0,
       net: 0,
@@ -85,7 +106,7 @@ export function summarize(entries: Entry[]): ReportTotals {
     bucket.net += entry.net
     bucket.taxRecoverable += entry.taxRecoverable
     bucket.deductible += deductible
-    byCategory.set(entry.categoryId, bucket)
+    byCategory.set(bucketId, bucket)
 
     const month = entry.date.slice(0, 7)
     byMonth.set(month, (byMonth.get(month) ?? 0) + entry.total)

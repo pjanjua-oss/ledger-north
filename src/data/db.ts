@@ -1,4 +1,5 @@
 import type { Entry, LearnedRule, Receipt, Settings } from '../domain/types'
+import type { WishItem } from '../domain/wishlist'
 
 /**
  * Everything lives in IndexedDB on this device. No server, no account, no
@@ -7,12 +8,13 @@ import type { Entry, LearnedRule, Receipt, Settings } from '../domain/types'
  */
 
 const DB_NAME = 'petr'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 const STORE_ENTRIES = 'entries'
 const STORE_RECEIPTS = 'receipts'
 const STORE_LEARNED = 'learned'
 const STORE_META = 'meta'
+const STORE_WISHES = 'wishes'
 
 let dbPromise: Promise<IDBDatabase> | null = null
 
@@ -35,6 +37,11 @@ function openDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_META)) {
         db.createObjectStore(STORE_META)
+      }
+      // Added in v2. Guarded like the rest so an existing database upgrades in
+      // place rather than needing a wipe.
+      if (!db.objectStoreNames.contains(STORE_WISHES)) {
+        db.createObjectStore(STORE_WISHES, { keyPath: 'id' })
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -83,6 +90,13 @@ export const learnedRepo = {
   clear: () => run<undefined>(STORE_LEARNED, 'readwrite', (s) => s.clear()),
 }
 
+export const wishesRepo = {
+  all: () => run<WishItem[]>(STORE_WISHES, 'readonly', (s) => s.getAll()),
+  put: (item: WishItem) => run<IDBValidKey>(STORE_WISHES, 'readwrite', (s) => s.put(item)),
+  remove: (id: string) => run<undefined>(STORE_WISHES, 'readwrite', (s) => s.delete(id)),
+  clear: () => run<undefined>(STORE_WISHES, 'readwrite', (s) => s.clear()),
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   province: 'ON',
   gstRegistrant: true,
@@ -96,6 +110,7 @@ export const DEFAULT_SETTINGS: Settings = {
   preparerName: '',
   businessName: '',
   autoCategorize: true,
+  favoriteCategories: ['meals', 'fuel', 'office', 'groceries', 'phone'],
 }
 
 export const settingsRepo = {

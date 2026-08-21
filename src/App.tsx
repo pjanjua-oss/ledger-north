@@ -8,6 +8,7 @@ import { ImportScreen } from './screens/ImportScreen'
 import { ListScreen } from './screens/ListScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { WishlistScreen } from './screens/WishlistScreen'
 import logoUrl from './assets/logo.svg'
 import type { Entry } from './domain/types'
 
@@ -53,6 +54,9 @@ export default function App() {
   const [selected, setSelected] = useState<Entry | null>(null)
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [showIOSHint, setShowIOSHint] = useState(false)
+  // A sub-screen of Settings rather than a sixth tab; five is already the most
+  // a tab bar carries comfortably on a phone.
+  const [showWishlist, setShowWishlist] = useState(false)
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -112,7 +116,7 @@ export default function App() {
     list: 'Entries',
     import: 'Import statement',
     reports: 'Reports',
-    settings: 'Settings',
+    settings: showWishlist ? 'Wish list' : 'Settings',
   }
 
   return (
@@ -173,7 +177,12 @@ export default function App() {
           {tab === 'list' && <ListScreen onOpen={setSelected} />}
           {tab === 'import' && <ImportScreen onToast={showToast} onDone={() => setTab('list')} />}
           {tab === 'reports' && <ReportsScreen onToast={showToast} />}
-          {tab === 'settings' && <SettingsScreen onToast={showToast} />}
+          {tab === 'settings' &&
+            (showWishlist ? (
+              <WishlistScreen onToast={showToast} onBack={() => setShowWishlist(false)} />
+            ) : (
+              <SettingsScreen onToast={showToast} onOpenWishlist={() => setShowWishlist(true)} />
+            ))}
         </>
       )}
 
@@ -189,7 +198,10 @@ export default function App() {
             key={item.id}
             type="button"
             aria-current={tab === item.id ? 'page' : undefined}
-            onClick={() => setTab(item.id)}
+            onClick={() => {
+              if (item.id !== 'settings') setShowWishlist(false)
+              setTab(item.id)
+            }}
           >
             <span className="glyph">{item.glyph}</span>
             {item.label}

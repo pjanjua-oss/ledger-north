@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { CategoryPicker } from './CategoryPicker'
 import { receiptsRepo } from '../data/db'
 import { useStore } from '../data/storeContext'
-import { categoryEmoji, categoryLabel } from '../domain/categories'
+import { categoryEmoji, categoryLabel, categoryPath } from '../domain/categories'
 import { merchantKey } from '../domain/categorize'
 import { formatDate, money } from '../domain/money'
 import { taxProfile } from '../domain/tax'
-import { PAYMENT_METHODS, type Entry } from '../domain/types'
+import { PAYMENT_METHOD_LABEL, type Entry } from '../domain/types'
 
 interface Props {
   entry: Entry
@@ -68,7 +68,7 @@ export function EntrySheet({ entry, onClose, onToast }: Props) {
         <div className="card" style={{ marginTop: 14 }}>
           <div className="spread">
             <span>
-              {categoryEmoji(entry.categoryId)} {categoryLabel(entry.categoryId)}{' '}
+              {categoryEmoji(entry.categoryId)} {categoryPath(entry.categoryId)}{' '}
               <span className={`pill ${entry.categorySource === 'auto' ? '' : 'good'}`}>
                 {entry.categorySource === 'auto' ? 'auto' : 'you set this'}
               </span>
@@ -127,7 +127,7 @@ export function EntrySheet({ entry, onClose, onToast }: Props) {
           )}
           {entry.note && <p style={{ fontSize: 14, marginBottom: 0 }}>{entry.note}</p>}
           <p className="tiny muted" style={{ marginBottom: 0 }}>
-            {PAYMENT_METHODS.find((method) => method.id === entry.paymentMethod)?.label} ·{' '}
+            {PAYMENT_METHOD_LABEL.get(entry.paymentMethod) ?? entry.paymentMethod} ·{' '}
             {entry.province}
             {entry.billable ? ' · billable' : ''}
           </p>

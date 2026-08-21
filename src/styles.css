@@ -397,6 +397,88 @@ input[type='checkbox']:focus {
   font-weight: 600;
 }
 
+/* ---------- category picker rows ---------- */
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cat-row:last-child {
+  border-bottom: 0;
+}
+
+.cat-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  padding: 11px 4px;
+  cursor: pointer;
+  border-radius: 9px;
+}
+
+.cat-pick:active {
+  background: var(--inset);
+}
+
+.cat-pick[aria-pressed='true'] .cat-label {
+  color: var(--accent-dark);
+  font-weight: 650;
+}
+
+.cat-emoji {
+  flex: none;
+  width: 24px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.cat-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-star,
+.cat-expand {
+  flex: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--faint);
+  /* 44px targets: these sit next to each other and are easy to mis-tap. */
+  width: 44px;
+  height: 44px;
+  font-size: 19px;
+  line-height: 1;
+  border-radius: 10px;
+}
+
+.cat-star.on {
+  color: var(--gold);
+}
+
+.cat-star:active,
+.cat-expand:active {
+  background: var(--inset);
+}
+
+.cat-expand {
+  font-size: 15px;
+}
+
 /* ---------- auto-categorization banner ---------- */
 .auto-hint {
   display: flex;

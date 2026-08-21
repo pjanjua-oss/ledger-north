@@ -1,5 +1,5 @@
 import { isIOS } from '../lib/platform'
-import { categoryLabel } from './categories'
+import { categoryLabel, categoryPath } from './categories'
 import { decimal, formatDate, money } from './money'
 import { summarize, type DateRange } from './report'
 import type { Entry, Settings } from './types'
@@ -122,6 +122,43 @@ export function prefetchPdfEngine(): void {
 }
 
 /**
+ * Make text safe for jsPDF's built-in fonts.
+ *
+ * Helvetica in jsPDF is WinAnsi-encoded, so anything outside Latin-1 comes out
+ * as mojibake rather than being dropped - an emoji prints as "Ø=ÜÎ" and an
+ * arrow as "!'". The categories carry emoji and mileage entries are labelled
+ * "A -> B", so this is not a rare edge: it hits most reports.
+ *
+ * Embedding a Unicode font would fix it properly but costs hundreds of
+ * kilobytes in the bundle for decoration nobody needs on a printed expense
+ * claim. Transliterating the punctuation that matters and dropping the rest
+ * keeps the report readable and the download small.
+ */
+export function pdfSafe(input: string): string {
+  return (
+    input
+      // Pictographs, dingbats, flags, and the variation selectors that follow
+      // them. Emoji are decoration here; the label beside them carries meaning.
+      .replace(
+        /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}\u{200D}\u{20E3}]/gu,
+        '',
+      )
+      // Typographic punctuation that Latin-1 cannot represent.
+      .replace(/[→➡]/g, '->')
+      .replace(/[←]/g, '<-')
+      .replace(/[—–]/g, '-')
+      .replace(/[‘’‛]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/…/g, '...')
+      .replace(/ /g, ' ')
+      // Anything still outside Latin-1 would print as noise.
+      .replace(/[^\x00-\xFF]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
+}
+
+/**
  * The icon as a data URL, for the report letterhead.
  *
  * It is read from the precached icon rather than bundled, so it still resolves
@@ -176,7 +213,7 @@ export async function buildPdf(
   doc.setFontSize(10)
   doc.setTextColor(90)
   const heading = [
-    settings.businessName || settings.preparerName || 'Personnel Expense Tracker',
+    pdfSafe(settings.businessName || settings.preparerName || 'Personnel Expense Tracker'),
     `${formatDate(range.from)} to ${formatDate(range.to)}`,
     `${totals.count} ${totals.count === 1 ? 'entry' : 'entries'} - ${money(totals.total)} total`,
   ]
@@ -187,7 +224,7 @@ export async function buildPdf(
     startY: 118,
     head: [['Category', '#', 'Net', 'GST/HST', 'Total', 'Deductible']],
     body: totals.byCategory.map((row) => [
-      `${row.emoji} ${row.label}`,
+      pdfSafe(row.label),
       String(row.count),
       money(row.net),
       money(row.taxRecoverable),
@@ -227,8 +264,8 @@ export async function buildPdf(
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((entry) => [
         entry.date,
-        entry.merchant || '-',
-        categoryLabel(entry.categoryId),
+        pdfSafe(entry.merchant) || '-',
+        pdfSafe(categoryPath(entry.categoryId)),
         money(entry.net),
         money(entry.taxRecoverable + entry.taxOther),
         money(entry.total),

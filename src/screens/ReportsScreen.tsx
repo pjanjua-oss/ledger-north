@@ -14,6 +14,9 @@ export function ReportsScreen({ onToast }: Props) {
   const [presetId, setPresetId] = useState('month')
   const [custom, setCustom] = useState<DateRange | null>(null)
   const [busy, setBusy] = useState('')
+  // Subcategories fragment a report into many tiny lines; rolling up is the
+  // more useful default and the detail is one tap away.
+  const [rollUp, setRollUp] = useState(true)
 
   // Load the PDF engine while the user reads the summary, so the export tap
   // still holds user activation when it reaches the share sheet.
@@ -21,7 +24,7 @@ export function ReportsScreen({ onToast }: Props) {
 
   const range = custom ?? presets.find((preset) => preset.id === presetId)!.range
   const scoped = useMemo(() => entries.filter((entry) => inRange(entry, range)), [entries, range])
-  const totals = useMemo(() => summarize(scoped), [scoped])
+  const totals = useMemo(() => summarize(scoped, { rollUp }), [scoped, rollUp])
   const maxCategory = totals.byCategory[0]?.total ?? 1
   const maxMonth = Math.max(1, ...totals.byMonth.map((month) => month.total))
 
@@ -120,6 +123,24 @@ export function ReportsScreen({ onToast }: Props) {
         </div>
       </div>
 
+      {totals.personalTotal > 0 && (
+        <div className="card">
+          <h2>Business vs household</h2>
+          <div className="taxgrid">
+            <span className="k">Business</span>
+            <span className="v">{money(totals.businessTotal)}</span>
+            <span className="k">Household (not deductible)</span>
+            <span className="v">{money(totals.personalTotal)}</span>
+            <span className="k total">Total</span>
+            <span className="v total">{money(totals.total)}</span>
+          </div>
+          <p className="tiny muted" style={{ marginBottom: 0, marginTop: 10 }}>
+            Household categories are tracked here for your own budgeting, and are never
+            counted as deductible or claimed for GST/HST.
+          </p>
+        </div>
+      )}
+
       {totals.km > 0 && (
         <div className="card">
           <h2>Mileage</h2>
@@ -137,7 +158,12 @@ export function ReportsScreen({ onToast }: Props) {
       )}
 
       <div className="card">
-        <h2>By category · {rangeLabel}</h2>
+        <div className="spread" style={{ marginBottom: 12 }}>
+          <h2 style={{ margin: 0 }}>By category · {rangeLabel}</h2>
+          <button type="button" className="chip" onClick={() => setRollUp((value) => !value)}>
+            {rollUp ? 'Show subcategories' : 'Roll up'}
+          </button>
+        </div>
         {totals.byCategory.length === 0 ? (
           <p className="muted tiny" style={{ margin: 0 }}>
             Nothing recorded in this period.

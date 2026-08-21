@@ -421,10 +421,14 @@ export function AddScreen({ onSaved }: Props) {
               value={paymentMethod}
               onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}
             >
-              {PAYMENT_METHODS.map((method) => (
-                <option key={method.id} value={method.id}>
-                  {method.label}
-                </option>
+              {(['Card', 'Bank', 'Other'] as const).map((group) => (
+                <optgroup key={group} label={group}>
+                  {PAYMENT_METHODS.filter((method) => method.group === group).map((method) => (
+                    <option key={method.id} value={method.id}>
+                      {method.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </label>
