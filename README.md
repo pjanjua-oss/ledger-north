@@ -11,19 +11,47 @@ npm install
 npm run dev
 ```
 
-Open the printed URL on the phone (same Wi-Fi), then **Add to Home Screen**. It runs
-full-screen and works offline after the first load.
-
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Vite dev server on port 5180 |
+| `npm run dev` | Vite dev server on port 5180 (HTTP, desktop testing) |
+| `npm run dev:https` | Same, over HTTPS on the LAN — **this is the one for the iPhone** |
 | `npm run build` | Type-check, bundle, and generate the service worker into `dist/` |
-| `npm run preview` | Serve the production build locally |
+| `npm run preview:https` | Serve the built output over HTTPS, closest to what ships |
 | `npm run icons` | Regenerate `public/icons/*.png` from `scripts/make-icons.mjs` |
 
-To install it on a phone properly (service worker, install prompt), serve `dist/` over
-HTTPS or `localhost` — browsers refuse to register a service worker over plain HTTP on a
-LAN address.
+## Getting it onto an iPhone
+
+```bash
+npm run dev:https
+```
+
+It prints a `https://192.168.x.x:5180/` address. Open that in **Safari** on the phone —
+Chrome and Firefox on iOS can't install web apps, only Safari can. Safari will warn about
+the self-signed certificate: *Show Details* → *visit this website*. Then **Share → Add to
+Home Screen**.
+
+Installing is not cosmetic on iOS. Safari deletes a site's IndexedDB after **seven days**
+without a visit; adding it to the Home Screen and letting it request persistent storage is
+what prevents your expense history from evaporating. The app checks this on launch, nags
+once with the install instructions, and shows the current state under
+Settings → Storage safety. Keep backups regardless.
+
+For something permanent, build and host `dist/` on any static HTTPS host; no server-side
+component is needed.
+
+### What the iOS support actually involves
+
+| iOS behaviour | How the app handles it |
+| --- | --- |
+| Never fires `beforeinstallprompt` | Detects iOS Safari and shows Add-to-Home-Screen instructions instead of an install button |
+| Evicts IndexedDB after 7 idle days | Requests persistent storage on launch, reports status in Settings |
+| Ignores `<a download>` | Exports go through the share sheet; if that's refused, the file opens in a tab |
+| `navigator.share` needs fresh user activation | The PDF engine is prefetched on the Reports screen so the tap isn't spent waiting on a 350 kB import |
+| Camera gives HEIC | Re-encoded to JPEG so exported receipts open outside Apple's ecosystem |
+| EXIF-rotated photos | `imageOrientation: 'from-image'`, with an `<img>` decode fallback for older WebKit |
+| `capture` hides the photo library | Separate "Take photo" and "Choose photo" controls |
+| Keyboard strands `position: fixed` | The tab bar hides while an input is focused, driven by `visualViewport` |
+| Notch and home indicator | `viewport-fit=cover` plus safe-area insets on the header and tab bar |
 
 ## What it records
 
@@ -69,7 +97,8 @@ Everything the device has learned is listed in Settings, where you can forget an
 
 On a phone these open the share sheet; on a desktop they download. Since data is local
 only, **the backup is the only copy** — clearing the browser's site data for this app
-erases everything.
+erases everything, and on an uninstalled iOS site that clearing happens on its own after a
+week.
 
 ## Layout
 
@@ -79,8 +108,8 @@ src/
   data/        IndexedDB repositories and the React store
   screens/     Add, Entries, Reports, Settings
   components/  category picker, receipt field, entry detail sheet
-  lib/         image compression, backup/restore
-scripts/       PNG icon generator (no image dependency)
+  lib/         image compression, backup/restore, iOS capability checks
+scripts/       PNG icon generator (no image dependency), HTTPS dev server
 ```
 
 ## Notes

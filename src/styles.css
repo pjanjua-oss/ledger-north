@@ -647,3 +647,65 @@ input[type='checkbox'] {
   color: var(--warn);
   border-color: rgba(251, 191, 36, 0.35);
 }
+
+.install-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  border: 1px solid rgba(79, 140, 255, 0.4);
+}
+
+.install-hint .grow {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.install-hint .tiny {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+/* ---------- iOS Safari ----------
+   Safari sizes date inputs from their content instead of filling the box, and
+   it vertically centres nothing, so they collapse next to the other controls
+   unless given an explicit height and alignment. */
+input[type='date'] {
+  min-height: 46px;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+
+/* Safari renders an inner shadow on inputs that the dark theme has no answer
+   for; -webkit-appearance is the only reset that clears it. */
+input,
+textarea,
+select {
+  -webkit-appearance: none;
+  border-radius: 12px;
+}
+
+/* Momentum scrolling inside the detail sheet, which iOS otherwise refuses to
+   scroll independently of the page behind it. */
+.sheet {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* When the software keyboard is open, iOS shrinks the visual viewport but
+   leaves `position: fixed` anchored to the layout viewport - the tab bar ends
+   up floating over the middle of the screen. Hiding it while an input has focus
+   is less jarring than watching it drift. */
+body.keyboard-open .tabbar {
+  display: none;
+}
+
+body.keyboard-open .screen {
+  padding-bottom: 26px;
+}

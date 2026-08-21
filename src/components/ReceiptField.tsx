@@ -15,7 +15,8 @@ export function ReceiptField({ receiptId, pending, onPick, onClearStored }: Prop
   const [url, setUrl] = useState<string | null>(null)
   const [size, setSize] = useState<number>(0)
   const [busy, setBusy] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const libraryRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let revoked: string | null = null
@@ -57,14 +58,24 @@ export function ReceiptField({ receiptId, pending, onPick, onClearStored }: Prop
 
   return (
     <div>
+      {/* Two inputs on purpose: iOS treats `capture` as "camera only" and hides
+          the photo library, so a single control cannot offer both. */}
       <input
-        ref={inputRef}
+        ref={cameraRef}
         type="file"
         accept="image/*"
         capture="environment"
         onChange={handleFile}
         style={{ display: 'none' }}
       />
+      <input
+        ref={libraryRef}
+        type="file"
+        accept="image/*,.heic,.heif"
+        onChange={handleFile}
+        style={{ display: 'none' }}
+      />
+
       {url ? (
         <div className="receipt-preview">
           <img src={url} alt="Receipt" />
@@ -80,21 +91,37 @@ export function ReceiptField({ receiptId, pending, onPick, onClearStored }: Prop
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          className="receipt-drop"
-          onClick={() => inputRef.current?.click()}
-          disabled={busy}
-        >
-          {busy ? 'Processing photo…' : '📷  Take or choose a receipt photo'}
-        </button>
+        <div className="row">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => cameraRef.current?.click()}
+            disabled={busy}
+          >
+            {busy ? 'Processing…' : '📷 Take photo'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => libraryRef.current?.click()}
+            disabled={busy}
+          >
+            🖼️ Choose photo
+          </button>
+        </div>
       )}
+
       {url && (
         <div className="spread" style={{ marginTop: 8 }}>
           <span className="tiny muted">Stored on this device · {formatBytes(size)}</span>
-          <button type="button" className="chip" onClick={() => inputRef.current?.click()}>
-            Replace
-          </button>
+          <div className="chips">
+            <button type="button" className="chip" onClick={() => cameraRef.current?.click()}>
+              Retake
+            </button>
+            <button type="button" className="chip" onClick={() => libraryRef.current?.click()}>
+              Choose
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { estimateUsage } from '../data/db'
 import { useStore } from '../data/storeContext'
 import { categoryEmoji, categoryLabel } from '../domain/categories'
 import { shareOrDownload } from '../domain/export'
@@ -7,6 +6,7 @@ import { decimal, parseMoney, todayISO } from '../domain/money'
 import { TAX_PROFILES } from '../domain/tax'
 import { createBackup, restoreBackup, wipeEverything } from '../lib/backup'
 import { formatBytes } from '../lib/image'
+import { ensurePersistentStorage, isIOS, isStandalone, type StorageStatus } from '../lib/platform'
 
 interface Props {
   onToast: (message: string) => void
@@ -14,14 +14,14 @@ interface Props {
 
 export function SettingsScreen({ onToast }: Props) {
   const { settings, updateSettings, learned, forgetRule, entries, reload } = useStore()
-  const [usage, setUsage] = useState<{ usage: number; quota: number } | null>(null)
+  const [storage, setStorage] = useState<StorageStatus | null>(null)
   const [includeReceipts, setIncludeReceipts] = useState(true)
   const [confirmWipe, setConfirmWipe] = useState(false)
   const [busy, setBusy] = useState(false)
   const restoreInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    void estimateUsage().then(setUsage)
+    void ensurePersistentStorage().then(setStorage)
   }, [entries.length])
 
   async function handleBackup() {
@@ -242,9 +242,38 @@ export function SettingsScreen({ onToast }: Props) {
         />
         <p className="tiny muted" style={{ marginBottom: 0, marginTop: 10 }}>
           {entries.length} entries stored
-          {usage ? ` · using ${formatBytes(usage.usage)} of this device's storage` : ''}. Clearing
-          the browser's site data for this app deletes everything, so keep a backup.
+          {storage?.supported ? ` · using ${formatBytes(storage.usage)} of this device's storage` : ''}.
+          Clearing the browser's site data for this app deletes everything, so keep a backup.
         </p>
+      </div>
+
+      <div className="card">
+        <h2>Storage safety</h2>
+        <div className="spread" style={{ marginBottom: 8 }}>
+          <span>Protected from automatic cleanup</span>
+          <span className={`pill ${storage?.persisted ? 'good' : 'warn'}`}>
+            {storage?.persisted ? 'yes' : 'not yet'}
+          </span>
+        </div>
+        {!storage?.persisted && isIOS() && (
+          <p className="tiny muted" style={{ marginBottom: 0 }}>
+            {isStandalone()
+              ? 'iOS grants this after you use the app a few times. Until then, keep a backup — Safari clears storage for sites left untouched for seven days.'
+              : 'Add this app to your Home Screen from the Safari share menu. Until you do, iOS clears its storage after seven days without a visit, and your expenses go with it.'}
+          </p>
+        )}
+        {!storage?.persisted && !isIOS() && (
+          <p className="tiny muted" style={{ marginBottom: 0 }}>
+            The browser hasn't granted persistent storage yet. Installing the app usually earns
+            it; keep a backup in the meantime.
+          </p>
+        )}
+        {storage?.persisted && (
+          <p className="tiny muted" style={{ marginBottom: 0 }}>
+            This device won't evict your expenses to reclaim space. A backup is still the only
+            protection against losing or resetting the phone.
+          </p>
+        )}
       </div>
 
       <div className="card">

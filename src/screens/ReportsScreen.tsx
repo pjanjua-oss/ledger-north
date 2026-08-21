@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../data/storeContext'
-import { buildPdf, entriesToCsv, shareOrDownload } from '../domain/export'
+import { buildPdf, entriesToCsv, prefetchPdfEngine, shareOrDownload } from '../domain/export'
 import { money, monthLabel, todayISO } from '../domain/money'
 import { inRange, rangePresets, summarize, type DateRange } from '../domain/report'
 
@@ -14,6 +14,10 @@ export function ReportsScreen({ onToast }: Props) {
   const [presetId, setPresetId] = useState('month')
   const [custom, setCustom] = useState<DateRange | null>(null)
   const [busy, setBusy] = useState('')
+
+  // Load the PDF engine while the user reads the summary, so the export tap
+  // still holds user activation when it reaches the share sheet.
+  useEffect(prefetchPdfEngine, [])
 
   const range = custom ?? presets.find((preset) => preset.id === presetId)!.range
   const scoped = useMemo(() => entries.filter((entry) => inRange(entry, range)), [entries, range])

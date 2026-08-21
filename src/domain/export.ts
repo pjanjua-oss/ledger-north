@@ -1,3 +1,4 @@
+import { isIOS } from '../lib/platform'
 import { categoryLabel } from './categories'
 import { decimal, formatDate, money } from './money'
 import { summarize, type DateRange } from './report'
@@ -68,21 +69,56 @@ export function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
-/** Share sheet on a phone, file download on a desktop browser. */
+/**
+ * Get a file off the device.
+ *
+ * The share sheet is the only route that works on an iPhone: Safari ignores the
+ * `download` attribute, so a plain link there navigates to the file or does
+ * nothing at all. If sharing is refused we open the blob in a tab, which at
+ * least puts Safari's own share button in reach. Desktop browsers take the
+ * ordinary download path.
+ *
+ * Note that `navigator.share` needs transient user activation, so callers must
+ * not do slow work between the tap and this call - see the module prefetch in
+ * the reports screen.
+ */
 export async function shareOrDownload(blob: Blob, filename: string, title: string): Promise<void> {
   const file = new File([blob], filename, { type: blob.type })
   const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
+
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
       await nav.share({ files: [file], title })
       return
     } catch (error) {
-      // User dismissed the sheet, or the platform refused - fall through to a
-      // plain download rather than losing the export.
+      // Dismissing the sheet is a deliberate cancel, not a failure to route
+      // around.
       if ((error as Error)?.name === 'AbortError') return
     }
   }
+
+  if (isIOS()) {
+    const url = URL.createObjectURL(blob)
+    const opened = window.open(url, '_blank')
+    if (!opened) location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    return
+  }
+
   downloadBlob(blob, filename)
+}
+
+/**
+ * Warm the PDF modules ahead of the tap.
+ *
+ * Safari expires transient user activation a few seconds after a tap, and
+ * fetching 350 kB of jsPDF on a phone connection can burn through that - at
+ * which point `navigator.share` throws NotAllowedError and the export is stuck
+ * in a tab instead of the share sheet. Loading on screen entry avoids the race.
+ */
+export function prefetchPdfEngine(): void {
+  void import('jspdf')
+  void import('jspdf-autotable')
 }
 
 /**
