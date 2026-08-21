@@ -1,7 +1,7 @@
 /**
  * Generates the PWA icon set without pulling in an image library.
  *
- * Draws a receipt on a deep-navy rounded square directly into an RGBA buffer,
+ * Draws a receipt on a brand-green rounded square directly into an RGBA buffer,
  * then hand-rolls the PNG container (IHDR/IDAT/IEND) around zlib-deflated
  * scanlines. Run with `npm run icons`; output lands in public/icons.
  */
@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url'
 
 const OUT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons')
 
-const NAVY = [11, 17, 32]
-const BLUE = [79, 140, 255]
-const PAPER = [233, 238, 251]
-const INK = [30, 45, 74]
+const GREEN = [33, 125, 72]
+const LIGHT_GREEN = [79, 184, 119]
+const PAPER = [255, 255, 255]
+const INK = [25, 79, 51]
 
 function crc32(buffer) {
   let crc = 0xffffffff
@@ -83,7 +83,7 @@ function drawIcon(size) {
       const dx = Math.max(radius - x, x - (size - radius), 0)
       const dy = Math.max(radius - y, y - (size - radius), 0)
       if (dx * dx + dy * dy > radius * radius) continue
-      put(x, y, NAVY)
+      put(x, y, GREEN)
 
       if (x < paperLeft || x > paperRight || y < paperTop) continue
 
@@ -101,7 +101,7 @@ function drawIcon(size) {
       const lineY = 28 * u + lineIndex * 11 * u
       if (lineIndex >= 0 && lineIndex <= 3 && Math.abs(y - lineY) < 2.6 * u) {
         const lineRight = lineIndex === 3 ? 58 * u : 66 * u
-        if (x > 33 * u && x < lineRight) put(x, y, lineIndex === 3 ? BLUE : INK)
+        if (x > 33 * u && x < lineRight) put(x, y, lineIndex === 3 ? LIGHT_GREEN : INK)
       }
     }
   }
@@ -109,7 +109,7 @@ function drawIcon(size) {
   // Accent bar across the top of the receipt.
   for (let y = Math.round(16 * u); y < Math.round(23 * u); y += 1) {
     for (let x = Math.round(paperLeft); x <= Math.round(paperRight); x += 1) {
-      put(x, y, BLUE)
+      put(x, y, LIGHT_GREEN)
     }
   }
 

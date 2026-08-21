@@ -176,8 +176,8 @@ export async function buildPdf(
     ],
     theme: 'striped',
     styles: { fontSize: 9, cellPadding: 5 },
-    headStyles: { fillColor: [15, 23, 42], textColor: 255 },
-    footStyles: { fillColor: [241, 245, 249], textColor: 15, fontStyle: 'bold' },
+    headStyles: { fillColor: [33, 125, 72], textColor: 255 },
+    footStyles: { fillColor: [235, 247, 240], textColor: 25, fontStyle: 'bold' },
     columnStyles: {
       1: { halign: 'right' },
       2: { halign: 'right' },
@@ -206,7 +206,7 @@ export async function buildPdf(
       ]),
     theme: 'grid',
     styles: { fontSize: 8, cellPadding: 4 },
-    headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+    headStyles: { fillColor: [33, 125, 72], textColor: 255 },
     columnStyles: {
       3: { halign: 'right' },
       4: { halign: 'right' },

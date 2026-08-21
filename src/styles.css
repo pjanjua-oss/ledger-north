@@ -1,18 +1,40 @@
+/**
+ * Light theme, matching the PJ accounting suite's brand green, laid out the way
+ * iOS does grouped settings lists: a very light green page, white rounded cards
+ * inset from the edges, hairline separators, and 44pt touch targets throughout.
+ */
 :root {
-  --bg: #0b1120;
-  --bg-elev: #111c33;
-  --bg-elev-2: #16233d;
-  --line: #21324f;
-  --text: #e9eefb;
-  --muted: #8ea0c2;
-  --accent: #4f8cff;
-  --accent-soft: rgba(79, 140, 255, 0.16);
-  --good: #34d399;
-  --warn: #fbbf24;
-  --bad: #f87171;
-  --radius: 16px;
-  --tabbar: 62px;
-  color-scheme: dark;
+  /* Page and surfaces.
+     A soft sage wash, kept a few points off both pure white and full
+     saturation: cards sit just above the page rather than glaring out of it,
+     which is what makes a screen comfortable to read for a long stretch. */
+  --bg: #e7f1e9;
+  --card: #fbfdfb;
+  --inset: #f0f6f2;
+  --line: #d2e2d7;
+  --line-soft: #e1ebe4;
+
+  /* Type - greened-off near-blacks, and a body colour short of true black so
+     the contrast is high enough to read but not harsh. */
+  --text: #1b2e23;
+  --muted: #5b7166;
+  --faint: #8aa094;
+
+  /* Brand, shared with the accounting app */
+  --accent: #2f9d5c;
+  --accent-dark: #217d48;
+  --accent-soft: #dfeee5;
+  --gold: #c98f1f;
+  --gold-soft: #fdf8ec;
+
+  --good: #2f9d5c;
+  --warn: #c98f1f;
+  --bad: #d63b30;
+
+  --radius: 13px;
+  --tabbar: 64px;
+  --shadow: 0 1px 2px rgba(20, 60, 40, 0.05), 0 1px 3px rgba(20, 60, 40, 0.04);
+  color-scheme: light;
 }
 
 * {
@@ -27,9 +49,11 @@ body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
 }
 
@@ -51,8 +75,11 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  padding: calc(env(safe-area-inset-top) + 14px) 18px 12px;
-  background: linear-gradient(180deg, #0b1120 70%, rgba(11, 17, 32, 0));
+  padding: calc(env(safe-area-inset-top) + 16px) 18px 12px;
+  background: rgba(231, 241, 233, 0.9);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid transparent;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -60,38 +87,42 @@ body {
 }
 
 .topbar h1 {
+  /* iOS large title proportions, scaled for a dense utility app. */
   margin: 0;
-  font-size: 21px;
-  letter-spacing: -0.02em;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.021em;
 }
 
 .topbar .sub {
-  margin: 2px 0 0;
-  font-size: 12.5px;
+  margin: 3px 0 0;
+  font-size: 13px;
   color: var(--muted);
+  letter-spacing: -0.01em;
 }
 
 .screen {
   flex: 1;
-  padding: 4px 16px calc(var(--tabbar) + env(safe-area-inset-bottom) + 26px);
+  padding: 6px 16px calc(var(--tabbar) + env(safe-area-inset-bottom) + 28px);
 }
 
-/* ---------- generic surfaces ---------- */
+/* ---------- cards ---------- */
 .card {
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
   border-radius: var(--radius);
-  padding: 14px;
-  margin-bottom: 12px;
+  padding: 15px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
 }
 
 .card h2,
 .section-title {
-  margin: 0 0 10px;
-  font-size: 13px;
+  margin: 0 0 12px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  letter-spacing: 0.06em;
+  color: var(--faint);
   font-weight: 600;
 }
 
@@ -110,106 +141,169 @@ body {
 }
 
 .tiny {
-  font-size: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .spread {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 /* ---------- form controls ---------- */
 label.field {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 label.field > span {
   display: block;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
-  margin-bottom: 6px;
-  letter-spacing: 0.02em;
+  margin-bottom: 7px;
+  letter-spacing: -0.005em;
 }
 
 input,
 select,
 textarea {
   width: 100%;
-  background: var(--bg-elev-2);
+  background: var(--inset);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 11px;
   color: var(--text);
   padding: 12px 13px;
   font-size: 16px;
   font-family: inherit;
   appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
   outline: none;
+  background: var(--card);
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3.5px var(--accent-soft);
 }
 
 textarea {
   resize: vertical;
-  min-height: 62px;
+  min-height: 66px;
+  line-height: 1.45;
 }
 
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%235b7166' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 13px;
+  padding-right: 32px;
+}
+
+/* iOS-style switch, in place of a checkbox. */
 input[type='checkbox'] {
-  width: 22px;
-  height: 22px;
   flex: none;
-  accent-color: var(--accent);
+  width: 51px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cfe1d5;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.22s ease;
+}
+
+input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.2);
+  transition: transform 0.22s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+input[type='checkbox']:checked {
+  background: var(--accent);
+}
+
+input[type='checkbox']:checked::after {
+  transform: translateX(20px);
+}
+
+input[type='checkbox']:focus {
+  box-shadow: 0 0 0 3.5px var(--accent-soft);
 }
 
 .amount-input input {
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 650;
-  letter-spacing: -0.02em;
-  padding: 14px 14px;
+  letter-spacing: -0.03em;
+  padding: 14px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
+/* ---------- buttons ---------- */
 .btn {
+  min-height: 46px;
   border: 1px solid var(--line);
-  background: var(--bg-elev-2);
+  background: var(--card);
   color: var(--text);
   border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 15px;
+  padding: 12px 18px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   font-family: inherit;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s;
 }
 
 .btn:active {
-  transform: scale(0.985);
+  transform: scale(0.975);
+  opacity: 0.85;
 }
 
 .btn.primary {
   background: var(--accent);
-  border-color: var(--accent);
-  color: #06152e;
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(33, 125, 72, 0.28);
+}
+
+.btn.primary:active {
+  background: var(--accent-dark);
 }
 
 .btn.ghost {
   background: transparent;
+  border-color: transparent;
+  color: var(--accent);
 }
 
 .btn.danger {
   color: var(--bad);
-  border-color: rgba(248, 113, 113, 0.35);
-  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(214, 59, 48, 0.28);
+  background: rgba(214, 59, 48, 0.05);
 }
 
 .btn.block {
@@ -217,73 +311,87 @@ input[type='checkbox'] {
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn:disabled:active {
+  transform: none;
 }
 
 /* ---------- segmented control ---------- */
 .segmented {
   display: flex;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 3px;
-  gap: 3px;
-  margin-bottom: 14px;
+  background: #d8e8dd;
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+  margin-bottom: 16px;
 }
 
 .segmented button {
   flex: 1;
   border: 0;
   background: transparent;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--text);
+  font-size: 13.5px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   font-family: inherit;
-  padding: 9px 4px;
-  border-radius: 9px;
+  padding: 8px 4px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background 0.18s, box-shadow 0.18s;
 }
 
 .segmented button[aria-pressed='true'] {
-  background: var(--accent);
-  color: #06152e;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.14), 0 0 1px rgba(16, 24, 40, 0.12);
 }
 
+/* ---------- chips ---------- */
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .chip {
   border: 1px solid var(--line);
-  background: var(--bg-elev-2);
+  background: var(--card);
   color: var(--text);
   border-radius: 999px;
-  padding: 7px 12px;
-  font-size: 13px;
+  padding: 8px 13px;
+  font-size: 13.5px;
+  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.chip:active {
+  transform: scale(0.96);
 }
 
 .chip[aria-pressed='true'] {
-  background: var(--accent-soft);
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--text);
+  color: #fff;
+  font-weight: 600;
 }
 
 /* ---------- auto-categorization banner ---------- */
 .auto-hint {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   background: var(--accent-soft);
-  border: 1px solid rgba(79, 140, 255, 0.4);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  font-size: 13.5px;
+  border: 1px solid rgba(47, 157, 92, 0.22);
+  border-radius: var(--radius);
+  padding: 12px 13px;
+  margin-bottom: 14px;
+  font-size: 14px;
 }
 
 .auto-hint .grow {
@@ -296,32 +404,33 @@ input[type='checkbox'] {
 }
 
 .confidence {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .confidence-bar {
   height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.12);
-  margin-top: 5px;
+  background: rgba(47, 157, 92, 0.16);
+  margin-top: 6px;
   overflow: hidden;
+  display: block;
 }
 
 .confidence-bar > i {
   display: block;
   height: 100%;
-  background: var(--good);
+  background: var(--accent);
 }
 
-/* ---------- tax preview ---------- */
+/* ---------- tax breakdown ---------- */
 .taxgrid {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px 10px;
-  font-size: 14px;
+  gap: 7px 12px;
+  font-size: 14.5px;
 }
 
 .taxgrid .k {
@@ -335,25 +444,54 @@ input[type='checkbox'] {
 
 .taxgrid .total {
   font-weight: 700;
-  font-size: 16px;
+  font-size: 17px;
+  color: var(--text);
+  padding-top: 7px;
+  border-top: 1px solid var(--line-soft);
 }
 
 /* ---------- entry list ---------- */
+.daygroup {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.daygroup > h3 {
+  margin: 0;
+  padding: 10px 15px 8px;
+  font-size: 12px;
+  color: var(--faint);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  background: var(--inset);
+  border-bottom: 1px solid var(--line-soft);
+}
+
 .entry {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 4px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 15px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
   background: none;
-  border-left: 0;
-  border-right: 0;
-  border-top: 0;
   width: 100%;
   text-align: left;
   color: inherit;
   font-family: inherit;
   cursor: pointer;
+  transition: background 0.15s;
+}
+
+.entry:active {
+  background: var(--inset);
 }
 
 .entry:last-child {
@@ -361,14 +499,15 @@ input[type='checkbox'] {
 }
 
 .entry .icon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  border-radius: 12px;
-  background: var(--bg-elev-2);
+  border-radius: 10px;
+  background: var(--inset);
+  border: 1px solid var(--line-soft);
   display: grid;
   place-items: center;
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .entry .body {
@@ -378,7 +517,8 @@ input[type='checkbox'] {
 
 .entry .name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -390,6 +530,7 @@ input[type='checkbox'] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-top: 1px;
 }
 
 .entry .amt {
@@ -397,77 +538,70 @@ input[type='checkbox'] {
   font-variant-numeric: tabular-nums;
   text-align: right;
   flex: none;
+  letter-spacing: -0.01em;
 }
 
 .entry .amt small {
   display: block;
   font-weight: 500;
   font-size: 11px;
-  color: var(--muted);
-}
-
-.daygroup {
-  margin-bottom: 6px;
-}
-
-.daygroup > h3 {
-  margin: 16px 4px 2px;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  display: flex;
-  justify-content: space-between;
+  color: var(--faint);
 }
 
 /* ---------- stats ---------- */
 .stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 11px;
+  margin-bottom: 14px;
 }
 
 .stat {
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
   border-radius: var(--radius);
-  padding: 12px 13px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow);
 }
 
 .stat .k {
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: 11px;
+  color: var(--faint);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  font-weight: 600;
 }
 
 .stat .v {
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-top: 3px;
+  letter-spacing: -0.025em;
+  margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
 
 .stat .v.sm {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .bar-row {
-  margin-bottom: 11px;
+  margin-bottom: 13px;
+}
+
+.bar-row:last-child {
+  margin-bottom: 0;
 }
 
 .bar-row .spread {
-  font-size: 13.5px;
-  margin-bottom: 5px;
+  font-size: 14px;
+  margin-bottom: 6px;
 }
 
 .bar-row .track {
   height: 7px;
   border-radius: 4px;
-  background: var(--bg-elev-2);
+  background: var(--inset);
+  border: 1px solid var(--line-soft);
   overflow: hidden;
 }
 
@@ -475,26 +609,30 @@ input[type='checkbox'] {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), #4fb877);
 }
 
 /* ---------- receipt ---------- */
 .receipt-drop {
-  border: 1px dashed var(--line);
-  border-radius: 14px;
-  padding: 18px;
+  border: 1.5px dashed var(--line);
+  background: var(--inset);
+  border-radius: 12px;
+  padding: 20px;
   text-align: center;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 14.5px;
+  font-family: inherit;
   cursor: pointer;
   display: block;
+  width: 100%;
 }
 
 .receipt-preview {
   position: relative;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
+  background: var(--inset);
 }
 
 .receipt-preview img {
@@ -506,23 +644,26 @@ input[type='checkbox'] {
 
 .receipt-preview .remove {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  background: rgba(6, 12, 25, 0.82);
+  top: 9px;
+  right: 9px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--line);
-  color: var(--text);
-  border-radius: 10px;
-  padding: 7px 11px;
+  color: var(--bad);
+  border-radius: 999px;
+  padding: 7px 13px;
   font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   font-family: inherit;
 }
 
-/* ---------- sheet / modal ---------- */
+/* ---------- sheet ---------- */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(3, 7, 18, 0.66);
+  background: rgba(28, 28, 30, 0.35);
+  backdrop-filter: blur(2px);
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -534,27 +675,27 @@ input[type='checkbox'] {
   max-width: 560px;
   max-height: 92dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg);
-  border-radius: 20px 20px 0 0;
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  padding: 8px 16px calc(env(safe-area-inset-bottom) + 20px);
-  animation: rise 0.18s ease-out;
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 22px);
+  animation: rise 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 -8px 40px rgba(16, 24, 40, 0.16);
 }
 
 @keyframes rise {
   from {
-    transform: translateY(22px);
-    opacity: 0.4;
+    transform: translateY(26px);
+    opacity: 0.5;
   }
 }
 
 .sheet .grab {
-  width: 38px;
-  height: 4px;
+  width: 36px;
+  height: 5px;
   border-radius: 3px;
-  background: var(--line);
-  margin: 8px auto 12px;
+  background: #bfd5c6;
+  margin: 8px auto 14px;
 }
 
 /* ---------- tab bar ---------- */
@@ -565,8 +706,9 @@ input[type='checkbox'] {
   right: 0;
   z-index: 40;
   display: flex;
-  background: rgba(11, 17, 32, 0.94);
-  backdrop-filter: blur(14px);
+  background: rgba(247, 251, 248, 0.93);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
   max-width: 560px;
@@ -577,11 +719,11 @@ input[type='checkbox'] {
   flex: 1;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--faint);
   font-family: inherit;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
   padding: 9px 0 7px;
   height: var(--tabbar);
   cursor: pointer;
@@ -589,10 +731,12 @@ input[type='checkbox'] {
   flex-direction: column;
   align-items: center;
   gap: 3px;
+  transition: color 0.15s;
 }
 
 .tabbar button[aria-current='page'] {
   color: var(--accent);
+  font-weight: 600;
 }
 
 .tabbar .glyph {
@@ -603,60 +747,69 @@ input[type='checkbox'] {
 /* ---------- misc ---------- */
 .empty {
   text-align: center;
-  padding: 46px 20px;
+  padding: 48px 22px;
   color: var(--muted);
+  font-size: 14.5px;
 }
 
 .empty .big {
-  font-size: 40px;
-  margin-bottom: 10px;
+  font-size: 42px;
+  margin-bottom: 12px;
 }
 
 .toast {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 16px);
-  background: var(--good);
-  color: #04231a;
-  font-weight: 650;
+  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 18px);
+  background: rgba(28, 28, 30, 0.94);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-weight: 600;
   font-size: 14px;
-  padding: 11px 18px;
+  letter-spacing: -0.01em;
+  padding: 12px 20px;
   border-radius: 999px;
   z-index: 80;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  animation: rise 0.16s ease-out;
+  box-shadow: 0 8px 28px rgba(16, 24, 40, 0.22);
+  animation: rise 0.18s ease-out;
+  max-width: calc(100% - 40px);
+  text-align: center;
 }
 
 .pill {
   display: inline-block;
   font-size: 11px;
-  padding: 3px 8px;
+  font-weight: 600;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: var(--bg-elev-2);
+  background: var(--inset);
   border: 1px solid var(--line);
   color: var(--muted);
+  vertical-align: 1px;
 }
 
 .pill.good {
-  color: var(--good);
-  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-color: rgba(47, 157, 92, 0.25);
 }
 
 .pill.warn {
-  color: var(--warn);
-  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--gold);
+  background: var(--gold-soft);
+  border-color: rgba(201, 143, 31, 0.28);
 }
 
 .install-hint {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 16px 12px;
-  padding: 12px 14px;
+  margin: 0 16px 14px;
+  padding: 13px 14px;
   border-radius: var(--radius);
   background: var(--accent-soft);
-  border: 1px solid rgba(79, 140, 255, 0.4);
+  border: 1px solid rgba(47, 157, 92, 0.22);
 }
 
 .install-hint .grow {
@@ -667,14 +820,12 @@ input[type='checkbox'] {
 
 .install-hint .tiny {
   display: block;
-  margin-top: 3px;
-  line-height: 1.45;
+  margin-top: 4px;
 }
 
 /* ---------- iOS Safari ----------
-   Safari sizes date inputs from their content instead of filling the box, and
-   it vertically centres nothing, so they collapse next to the other controls
-   unless given an explicit height and alignment. */
+   Safari sizes date inputs from their content instead of filling the box, so
+   they collapse next to the other controls without an explicit height. */
 input[type='date'] {
   min-height: 46px;
   line-height: 1.2;
@@ -683,29 +834,13 @@ input[type='date'] {
   text-align: left;
 }
 
-/* Safari renders an inner shadow on inputs that the dark theme has no answer
-   for; -webkit-appearance is the only reset that clears it. */
-input,
-textarea,
-select {
-  -webkit-appearance: none;
-  border-radius: 12px;
-}
-
-/* Momentum scrolling inside the detail sheet, which iOS otherwise refuses to
-   scroll independently of the page behind it. */
-.sheet {
-  -webkit-overflow-scrolling: touch;
-}
-
 /* When the software keyboard is open, iOS shrinks the visual viewport but
    leaves `position: fixed` anchored to the layout viewport - the tab bar ends
-   up floating over the middle of the screen. Hiding it while an input has focus
-   is less jarring than watching it drift. */
+   up floating over the middle of the screen. */
 body.keyboard-open .tabbar {
   display: none;
 }
 
 body.keyboard-open .screen {
-  padding-bottom: 26px;
+  padding-bottom: 28px;
 }

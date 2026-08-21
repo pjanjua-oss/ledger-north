@@ -31,8 +31,8 @@ export default defineConfig({
         short_name: 'Expenses',
         description:
           'Log expenses, capture receipts, track mileage and per diems, and export reports - all stored on this device.',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        theme_color: '#2f9d5c',
+        background_color: '#e7f1e9',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
