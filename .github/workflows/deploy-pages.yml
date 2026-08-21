@@ -1,0 +1,61 @@
+# Builds the expense tracker and publishes it to GitHub Pages.
+#
+# GitHub Pages serves a project site from https://<user>.github.io/<repo>/, a
+# sub-path rather than a domain root, so BASE_PATH is passed to the build and
+# Vite rewrites every asset URL to match. The manifest and service worker are
+# already relative, so they resolve wherever the site lands.
+name: Deploy Expense Tracker to Pages
+
+on:
+  push:
+    branches: [worktree-personnel-expense-tracker]
+  # Lets you re-publish from the Actions tab without pushing a commit.
+  workflow_dispatch:
+
+# Pages needs these; the default token is read-only.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race. In-progress runs finish rather than being killed,
+# so a half-published site is not left behind.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        env:
+          # Trailing slash matters - without it asset URLs come out as
+          # /ledger-northassets/… rather than /ledger-north/assets/….
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

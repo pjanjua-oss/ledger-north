@@ -130,7 +130,8 @@ export function prefetchPdfEngine(): void {
  */
 async function logoDataUrl(): Promise<string | null> {
   try {
-    const response = await fetch('/icons/logo-96.png')
+    // BASE_URL so this resolves under a sub-path deploy, not just at the root.
+    const response = await fetch(`${import.meta.env.BASE_URL}icons/logo-96.png`)
     if (!response.ok) return null
     const blob = await response.blob()
     return await new Promise<string | null>((resolve) => {

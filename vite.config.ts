@@ -11,7 +11,18 @@ import { VitePWA } from 'vite-plugin-pwa'
  */
 const useHttps = process.env.HTTPS === '1'
 
+/**
+ * Where the app will be served from.
+ *
+ * Locally that is the root. On GitHub Pages it is /<repo>/, and every absolute
+ * asset path would 404 without this - so the deploy sets BASE_PATH and Vite
+ * rewrites the URLs, while the manifest and service worker are kept relative so
+ * they resolve against wherever the app actually lands.
+ */
+const base = process.env.BASE_PATH || '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     ...(useHttps ? [basicSsl()] : []),
@@ -35,14 +46,16 @@ export default defineConfig({
         background_color: '#e7f1e9',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        // Relative, so the same build works at the site root and under a
+        // /<repo>/ path on GitHub Pages.
+        start_url: '.',
+        scope: '.',
         categories: ['finance', 'productivity', 'business'],
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           {
-            src: '/icons/icon-512.png',
+            src: 'icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
