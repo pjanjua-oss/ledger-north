@@ -30,19 +30,36 @@ interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>
 }
 
+/**
+ * Deep link support: #reports, #reports/nutrition, #settings/wishlist and so on.
+ * Lets a screen be bookmarked or linked to, and means the app opens where you
+ * left off rather than always on Add.
+ */
+function viewFromHash(): { tab: Tab; sub: string } {
+  const raw = window.location.hash.replace(/^#\/?/, '')
+  const [tab, sub = ''] = raw.split('/')
+  const known: Tab[] = ['add', 'list', 'import', 'reports', 'settings']
+  return { tab: known.includes(tab as Tab) ? (tab as Tab) : 'add', sub }
+}
+
 export default function App() {
   const { ready, entries } = useStore()
-  const [tab, setTab] = useState<Tab>('add')
+  const initial = viewFromHash()
+  const [tab, setTab] = useState<Tab>(initial.tab)
   const [toast, setToast] = useState('')
   const [selected, setSelected] = useState<Entry | null>(null)
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [showIOSHint, setShowIOSHint] = useState(false)
   // A sub-screen of Settings rather than a sixth tab; five is already the most
   // a tab bar carries comfortably on a phone.
-  const [showWishlist, setShowWishlist] = useState(false)
-  const [showDeals, setShowDeals] = useState(false)
-  const [showNutrition, setShowNutrition] = useState(false)
-  const [showFamily, setShowFamily] = useState(false)
+  const [showWishlist, setShowWishlist] = useState(initial.sub === 'wishlist')
+  const [showDeals, setShowDeals] = useState(
+    initial.sub === 'insights' || initial.sub === 'nutrition' || initial.sub === 'family',
+  )
+  const [showNutrition, setShowNutrition] = useState(
+    initial.sub === 'nutrition' || initial.sub === 'family',
+  )
+  const [showFamily, setShowFamily] = useState(initial.sub === 'family')
 
   useEffect(() => {
     const handler = (event: Event) => {
