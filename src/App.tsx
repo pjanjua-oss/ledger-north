@@ -5,6 +5,8 @@ import { useStore } from './data/storeContext'
 import { money, monthLabel, todayISO } from './domain/money'
 import { ensurePersistentStorage, isIOSSafari, isStandalone } from './lib/platform'
 import { AddScreen } from './screens/AddScreen'
+import { DealsScreen } from './screens/DealsScreen'
+import { NutritionScreen } from './screens/NutritionScreen'
 import { ImportScreen } from './screens/ImportScreen'
 import { ListScreen } from './screens/ListScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
@@ -37,6 +39,8 @@ export default function App() {
   // A sub-screen of Settings rather than a sixth tab; five is already the most
   // a tab bar carries comfortably on a phone.
   const [showWishlist, setShowWishlist] = useState(false)
+  const [showDeals, setShowDeals] = useState(false)
+  const [showNutrition, setShowNutrition] = useState(false)
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -95,7 +99,7 @@ export default function App() {
     add: 'Record an expense',
     list: 'Entries',
     import: 'Import statement',
-    reports: 'Reports',
+    reports: showNutrition ? 'Nutrition guide' : showDeals ? 'Shopping insights' : 'Reports',
     settings: showWishlist ? 'Wish list' : 'Settings',
   }
 
@@ -142,7 +146,17 @@ export default function App() {
           {tab === 'add' && <AddScreen onSaved={showToast} />}
           {tab === 'list' && <ListScreen onOpen={setSelected} />}
           {tab === 'import' && <ImportScreen onToast={showToast} onDone={() => setTab('list')} />}
-          {tab === 'reports' && <ReportsScreen onToast={showToast} />}
+          {tab === 'reports' &&
+            (showNutrition ? (
+              <NutritionScreen onBack={() => setShowNutrition(false)} />
+            ) : showDeals ? (
+              <DealsScreen
+                onBack={() => setShowDeals(false)}
+                onOpenNutrition={() => setShowNutrition(true)}
+              />
+            ) : (
+              <ReportsScreen onToast={showToast} onOpenDeals={() => setShowDeals(true)} />
+            ))}
           {tab === 'settings' &&
             (showWishlist ? (
               <WishlistScreen onToast={showToast} onBack={() => setShowWishlist(false)} />
@@ -166,6 +180,10 @@ export default function App() {
             aria-current={tab === item.id ? 'page' : undefined}
             onClick={() => {
               if (item.id !== 'settings') setShowWishlist(false)
+              if (item.id !== 'reports') {
+                setShowDeals(false)
+                setShowNutrition(false)
+              }
               setTab(item.id)
             }}
           >

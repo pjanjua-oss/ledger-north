@@ -6,9 +6,10 @@ import { inRange, rangePresets, summarize, type DateRange } from '../domain/repo
 
 interface Props {
   onToast: (message: string) => void
+  onOpenDeals: () => void
 }
 
-export function ReportsScreen({ onToast }: Props) {
+export function ReportsScreen({ onToast, onOpenDeals }: Props) {
   const { entries, settings } = useStore()
   const presets = useMemo(() => rangePresets(todayISO()), [])
   const [presetId, setPresetId] = useState('month')
@@ -201,6 +202,17 @@ export function ReportsScreen({ onToast }: Props) {
           ))}
         </div>
       )}
+
+      <div className="card">
+        <h2>Shopping insights</h2>
+        <p className="tiny muted" style={{ marginTop: 0 }}>
+          See what you buy repeatedly, roughly when it's due again, and search this week's
+          flyers for those shops.
+        </p>
+        <button type="button" className="btn block" onClick={onOpenDeals}>
+          🛒 What repeats &amp; where it's on sale
+        </button>
+      </div>
 
       <div className="card">
         <h2>Export</h2>
