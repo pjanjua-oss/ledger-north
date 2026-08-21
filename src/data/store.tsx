@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { entriesRepo, learnedRepo, receiptsRepo, settingsRepo, DEFAULT_SETTINGS } from './db'
+import {
+  entriesRepo,
+  learnedRepo,
+  peopleRepo,
+  receiptsRepo,
+  settingsRepo,
+  DEFAULT_SETTINGS,
+} from './db'
+import { isSample, sampleEntries, samplePeople } from '../domain/sampleData'
+import { todayISO } from '../domain/money'
 import { StoreContext } from './storeContext'
 import { learnFrom } from '../domain/categorize'
 import type { Entry, LearnedRule, Settings } from '../domain/types'
@@ -96,6 +105,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [learned],
   )
 
+  /** Demo data, for seeing the app populated or showing it to someone. */
+  const loadSampleData = useCallback(async () => {
+    const generated = sampleEntries(todayISO())
+    await Promise.all(generated.map((entry) => entriesRepo.put(entry)))
+    await Promise.all(samplePeople().map((person) => peopleRepo.put(person)))
+    await reload()
+    return generated.length
+  }, [reload])
+
+  /** Removes exactly what loadSampleData added, by id prefix - never real data. */
+  const removeSampleData = useCallback(async () => {
+    const all = await entriesRepo.all()
+    const samples = all.filter((entry) => isSample(entry.id))
+    await Promise.all(samples.map((entry) => entriesRepo.remove(entry.id)))
+    const people = await peopleRepo.all()
+    await Promise.all(
+      people.filter((person) => isSample(person.id)).map((person) => peopleRepo.remove(person.id)),
+    )
+    await reload()
+    return samples.length
+  }, [reload])
+
   const deleteEntry = useCallback(
     async (id: string) => {
       const target = entries.find((entry) => entry.id === id)
@@ -120,8 +151,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ ready, entries, learned, settings, saveEntry, importEntries, deleteEntry, updateSettings, forgetRule, reload }),
-    [ready, entries, learned, settings, saveEntry, importEntries, deleteEntry, updateSettings, forgetRule, reload],
+    () => ({ ready, entries, learned, settings, saveEntry, importEntries, deleteEntry, updateSettings, forgetRule, reload, loadSampleData, removeSampleData }),
+    [ready, entries, learned, settings, saveEntry, importEntries, deleteEntry, updateSettings, forgetRule, reload, loadSampleData, removeSampleData],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

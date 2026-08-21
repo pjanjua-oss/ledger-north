@@ -15,6 +15,8 @@ export interface StoreValue {
   updateSettings: (patch: Partial<Settings>) => Promise<void>
   forgetRule: (key: string) => Promise<void>
   reload: () => Promise<void>
+  loadSampleData: () => Promise<number>
+  removeSampleData: () => Promise<number>
 }
 
 /**

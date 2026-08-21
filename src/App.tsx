@@ -43,7 +43,7 @@ function viewFromHash(): { tab: Tab; sub: string } {
 }
 
 export default function App() {
-  const { ready, entries } = useStore()
+  const { ready, entries, loadSampleData } = useStore()
   const initial = viewFromHash()
   const [tab, setTab] = useState<Tab>(initial.tab)
   const [toast, setToast] = useState('')
@@ -69,6 +69,17 @@ export default function App() {
     window.addEventListener('beforeinstallprompt', handler)
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
+
+  useEffect(() => {
+    // #demo seeds the sample entries on a device that has none, so the app can
+    // be shown to someone with something in it rather than an empty shell.
+    if (!ready) return
+    if (!window.location.hash.includes('demo')) return
+    if (entries.length) return
+    void loadSampleData()
+    // Only on first ready; entries deliberately not a dependency or it reseeds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
 
   useEffect(() => {
     // Safari never fires beforeinstallprompt, so the only way an iPhone user

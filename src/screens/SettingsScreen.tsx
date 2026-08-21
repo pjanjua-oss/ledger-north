@@ -14,7 +14,9 @@ interface Props {
 }
 
 export function SettingsScreen({ onToast, onOpenWishlist }: Props) {
-  const { settings, updateSettings, learned, forgetRule, entries, reload } = useStore()
+  const { settings, updateSettings, learned, forgetRule, entries, reload, loadSampleData, removeSampleData } =
+    useStore()
+  const hasSample = entries.some((entry) => entry.id.startsWith('sample-'))
   const [storage, setStorage] = useState<StorageStatus | null>(null)
   const [includeReceipts, setIncludeReceipts] = useState(true)
   const [confirmWipe, setConfirmWipe] = useState(false)
@@ -331,6 +333,53 @@ export function SettingsScreen({ onToast, onOpenWishlist }: Props) {
             protection against losing or resetting the phone.
           </p>
         )}
+      </div>
+
+      <div className="card">
+        <h2>Sample data</h2>
+        <p className="tiny muted" style={{ marginTop: 0 }}>
+          Three months of realistic entries — groceries, fuel, utilities, a flight and a hotel —
+          so the charts and reports have something to show. Useful for demonstrating the app
+          without showing anyone real finances.
+        </p>
+        <div className="row">
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || hasSample}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                const count = await loadSampleData()
+                onToast(`Loaded ${count} sample entries`)
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {hasSample ? 'Already loaded' : 'Load sample data'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || !hasSample}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                const count = await removeSampleData()
+                onToast(`Removed ${count} sample entries`)
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            Remove it
+          </button>
+        </div>
+        <p className="tiny muted" style={{ marginBottom: 0, marginTop: 10 }}>
+          Removal matches on an internal marker, so it deletes only what it added — your own
+          entries are never touched.
+        </p>
       </div>
 
       <div className="card">
