@@ -27,7 +27,7 @@ npm run dev
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Vite dev server on port 5180 (HTTP, desktop testing) |
-| `npm run dev:https` | Same, over HTTPS on the LAN — **this is the one for the iPhone** |
+| `npm run dev:https` | Same, over HTTPS on the LAN (port 5181) |
 | `npm run build` | Type-check, bundle, and generate the service worker into `dist/` |
 | `npm run preview:https` | Serve the built output over HTTPS, closest to what ships |
 | `npm run icons` | Regenerate `public/icons/*.png` from `scripts/make-icons.mjs` |
@@ -36,7 +36,7 @@ npm run dev
 
 Double-click **Expense Tracker (iPhone)** on the Desktop (or run `npm run dev:https`).
 
-It prints a `https://192.168.x.x:5180/` address. Open that in **Safari** on the phone —
+It prints a `https://192.168.x.x:5181/` address (port 5181, so it can run alongside the desktop server on 5180). Open that in **Safari** on the phone —
 Chrome and Firefox on iOS can't install web apps, only Safari can. Safari will warn about
 the self-signed certificate: *Show Details* → *visit this website*. Then **Share → Add to
 Home Screen**.

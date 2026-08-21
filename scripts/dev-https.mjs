@@ -17,7 +17,11 @@ import { createServer, preview } from 'vite'
 process.env.HTTPS = '1'
 
 const wantPreview = process.argv.includes('--preview')
-const port = 5180
+// Deliberately not 5180. The PC launcher serves plain HTTP there, and if the
+// phone server took the same port it would replace it with an HTTPS one - at
+// which point the desktop app window, pointed at http://localhost:5180, simply
+// stops loading. Both can now run at once.
+const port = 5181
 
 function lanAddresses() {
   return Object.values(networkInterfaces())

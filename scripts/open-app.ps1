@@ -13,8 +13,24 @@ param(
     # Check once and give up immediately, rather than waiting for a server that
     # is about to be started. The launcher uses this to answer "is it already
     # running?" before deciding whether to start a second one.
-    [switch]$OnlyIfRunning
+    [switch]$OnlyIfRunning,
+    # Report whether the server is up without opening anything. The phone
+    # launcher uses this purely as a "is it already serving?" probe.
+    [switch]$NoBrowser
 )
+
+# A self-signed certificate is expected on the HTTPS port, so don't let the
+# probe fail on trust alone.
+add-type @"
+using System.Net; using System.Security.Cryptography.X509Certificates;
+public class TrustAll : ICertificatePolicy {
+  public bool CheckValidationResult(ServicePoint sp, X509Certificate c, WebRequest r, int p) { return true; }
+}
+"@ -ErrorAction SilentlyContinue
+try {
+    [System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAll
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+} catch {}
 
 $ErrorActionPreference = 'SilentlyContinue'
 
@@ -37,6 +53,8 @@ if (-not $ready) {
     # browser at a dead port would only be confusing, so report and stop.
     exit 1
 }
+
+if ($NoBrowser) { exit 0 }
 
 $browsers = @(
     "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
