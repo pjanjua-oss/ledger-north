@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { EntrySheet } from './components/EntrySheet'
+import { InstallGuide } from './components/InstallGuide'
 import { useStore } from './data/storeContext'
 import { money, monthLabel, todayISO } from './domain/money'
 import { ensurePersistentStorage, isIOSSafari, isStandalone } from './lib/platform'
@@ -24,27 +25,6 @@ const TABS: { id: Tab; label: string; glyph: string }[] = [
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>
-}
-
-/** iOS share icon, drawn inline so it renders the same on every device. */
-function ShareGlyph() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="13"
-      height="13"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ verticalAlign: '-2px' }}
-      aria-hidden="true"
-    >
-      <path d="M12 3v13M8 6.5 12 2.5l4 4" />
-      <path d="M6 11H4.5v10.5h15V11H18" />
-    </svg>
-  )
 }
 
 export default function App() {
@@ -147,26 +127,12 @@ export default function App() {
       </header>
 
       {showIOSHint && (
-        <div className="install-hint">
-          <div className="grow">
-            <b>Add this to your Home Screen</b>
-            <span className="tiny muted">
-              Tap <ShareGlyph /> Share in Safari, then <b>Add to Home Screen</b>. It runs
-              full-screen, works offline, and — importantly — stops iOS from clearing your
-              expenses after a week.
-            </span>
-          </div>
-          <button
-            type="button"
-            className="chip"
-            onClick={() => {
-              localStorage.setItem('petr.hideInstallHint', '1')
-              setShowIOSHint(false)
-            }}
-          >
-            Got it
-          </button>
-        </div>
+        <InstallGuide
+          onDismiss={() => {
+            localStorage.setItem('petr.hideInstallHint', '1')
+            setShowIOSHint(false)
+          }}
+        />
       )}
 
       {!ready ? (

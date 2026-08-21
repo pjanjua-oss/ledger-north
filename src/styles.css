@@ -912,6 +912,105 @@ input[type='checkbox']:focus {
   border-color: rgba(201, 143, 31, 0.28);
 }
 
+/* ---------- first-run install guide (iOS) ---------- */
+.install-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(27, 46, 35, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  /* Sits above the Safari toolbar the instructions point at. */
+  padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+}
+
+.install-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 22px 20px 18px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(16, 40, 26, 0.3);
+  animation: rise 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.install-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  margin-bottom: 12px;
+}
+
+.install-card h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--text);
+}
+
+.install-steps {
+  list-style: none;
+  margin: 18px 0 14px;
+  padding: 0;
+  text-align: left;
+}
+
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.install-steps li:last-child {
+  border-bottom: 0;
+}
+
+.step-n {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.share-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  vertical-align: -9px;
+  margin: 0 2px;
+}
+
+.warn-note {
+  background: var(--gold-soft);
+  border: 1px solid rgba(201, 143, 31, 0.3);
+  color: #7a5510;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  text-align: left;
+}
+
 .install-hint {
   display: flex;
   align-items: center;
