@@ -16,6 +16,8 @@
     "deploy:preview": "npm run build && npx --yes netlify-cli deploy --dir=dist"
   },
   "dependencies": {
+    "@zxing/browser": "^0.1.5",
+    "@zxing/library": "^0.21.3",
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",
     "pdfjs-dist": "^4.10.38",

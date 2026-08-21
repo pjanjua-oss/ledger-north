@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { BarChart, DonutChart, colorAt } from '../components/Charts'
 import { useStore } from '../data/storeContext'
 import { buildPdf, entriesToCsv, prefetchPdfEngine, shareOrDownload } from '../domain/export'
 import { money, monthLabel, todayISO } from '../domain/money'
@@ -27,7 +28,6 @@ export function ReportsScreen({ onToast, onOpenDeals }: Props) {
   const scoped = useMemo(() => entries.filter((entry) => inRange(entry, range)), [entries, range])
   const totals = useMemo(() => summarize(scoped, { rollUp }), [scoped, rollUp])
   const maxCategory = totals.byCategory[0]?.total ?? 1
-  const maxMonth = Math.max(1, ...totals.byMonth.map((month) => month.total))
 
   const rangeLabel = custom
     ? `${range.from} → ${range.to}`
@@ -158,6 +158,33 @@ export function ReportsScreen({ onToast, onOpenDeals }: Props) {
         </div>
       )}
 
+      {totals.byCategory.length > 0 && (
+        <div className="card">
+          <h2>Where it went · {rangeLabel}</h2>
+          <DonutChart
+            slices={totals.byCategory.map((row) => ({
+              label: row.label,
+              value: row.total,
+              emoji: row.emoji,
+            }))}
+            total={totals.total}
+            caption={`Spending by category, ${rangeLabel}`}
+          />
+        </div>
+      )}
+
+      {totals.byMonth.length > 1 && (
+        <div className="card">
+          <h2>Month by month</h2>
+          <BarChart
+            bars={totals.byMonth.map((row) => ({
+              label: monthLabel(row.month).split(' ')[0].slice(0, 3),
+              value: row.total,
+            }))}
+          />
+        </div>
+      )}
+
       <div className="card">
         <div className="spread" style={{ marginBottom: 12 }}>
           <h2 style={{ margin: 0 }}>By category · {rangeLabel}</h2>
@@ -170,7 +197,7 @@ export function ReportsScreen({ onToast, onOpenDeals }: Props) {
             Nothing recorded in this period.
           </p>
         ) : (
-          totals.byCategory.map((row) => (
+          totals.byCategory.map((row, index) => (
             <div className="bar-row" key={row.categoryId}>
               <div className="spread">
                 <span>
@@ -179,29 +206,18 @@ export function ReportsScreen({ onToast, onOpenDeals }: Props) {
                 <span style={{ fontVariantNumeric: 'tabular-nums' }}>{money(row.total)}</span>
               </div>
               <div className="track">
-                <i style={{ width: `${Math.max(3, (row.total / maxCategory) * 100)}%` }} />
+                <i
+                  style={{
+                    width: `${Math.max(3, (row.total / maxCategory) * 100)}%`,
+                    background: colorAt(index),
+                  }}
+                />
               </div>
             </div>
           ))
         )}
       </div>
 
-      {totals.byMonth.length > 1 && (
-        <div className="card">
-          <h2>By month</h2>
-          {totals.byMonth.map((row) => (
-            <div className="bar-row" key={row.month}>
-              <div className="spread">
-                <span>{monthLabel(row.month)}</span>
-                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{money(row.total)}</span>
-              </div>
-              <div className="track">
-                <i style={{ width: `${Math.max(3, (row.total / maxMonth) * 100)}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
       <div className="card">
         <h2>Shopping insights</h2>

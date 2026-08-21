@@ -1,5 +1,6 @@
 import type { Entry, LearnedRule, Receipt, Settings } from '../domain/types'
 import type { WishItem } from '../domain/wishlist'
+import type { Person } from '../domain/health'
 import {
   DEFAULT_FEEDBACK_EMAIL,
   DEFAULT_FEEDBACK_NAME,
@@ -14,13 +15,14 @@ import {
  */
 
 const DB_NAME = 'petr'
-const DB_VERSION = 2
+const DB_VERSION = 3
 
 const STORE_ENTRIES = 'entries'
 const STORE_RECEIPTS = 'receipts'
 const STORE_LEARNED = 'learned'
 const STORE_META = 'meta'
 const STORE_WISHES = 'wishes'
+const STORE_PEOPLE = 'people'
 
 let dbPromise: Promise<IDBDatabase> | null = null
 
@@ -48,6 +50,11 @@ function openDb(): Promise<IDBDatabase> {
       // place rather than needing a wipe.
       if (!db.objectStoreNames.contains(STORE_WISHES)) {
         db.createObjectStore(STORE_WISHES, { keyPath: 'id' })
+      }
+      // Added in v3. Household health details - kept on the device like
+      // everything else, and never sent anywhere.
+      if (!db.objectStoreNames.contains(STORE_PEOPLE)) {
+        db.createObjectStore(STORE_PEOPLE, { keyPath: 'id' })
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -101,6 +108,13 @@ export const wishesRepo = {
   put: (item: WishItem) => run<IDBValidKey>(STORE_WISHES, 'readwrite', (s) => s.put(item)),
   remove: (id: string) => run<undefined>(STORE_WISHES, 'readwrite', (s) => s.delete(id)),
   clear: () => run<undefined>(STORE_WISHES, 'readwrite', (s) => s.clear()),
+}
+
+export const peopleRepo = {
+  all: () => run<Person[]>(STORE_PEOPLE, 'readonly', (s) => s.getAll()),
+  put: (person: Person) => run<IDBValidKey>(STORE_PEOPLE, 'readwrite', (s) => s.put(person)),
+  remove: (id: string) => run<undefined>(STORE_PEOPLE, 'readwrite', (s) => s.delete(id)),
+  clear: () => run<undefined>(STORE_PEOPLE, 'readwrite', (s) => s.clear()),
 }
 
 export const DEFAULT_SETTINGS: Settings = {

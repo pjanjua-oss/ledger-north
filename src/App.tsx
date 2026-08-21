@@ -6,6 +6,7 @@ import { money, monthLabel, todayISO } from './domain/money'
 import { ensurePersistentStorage, isIOSSafari, isStandalone } from './lib/platform'
 import { AddScreen } from './screens/AddScreen'
 import { DealsScreen } from './screens/DealsScreen'
+import { FamilyScreen } from './screens/FamilyScreen'
 import { NutritionScreen } from './screens/NutritionScreen'
 import { ImportScreen } from './screens/ImportScreen'
 import { ListScreen } from './screens/ListScreen'
@@ -41,6 +42,7 @@ export default function App() {
   const [showWishlist, setShowWishlist] = useState(false)
   const [showDeals, setShowDeals] = useState(false)
   const [showNutrition, setShowNutrition] = useState(false)
+  const [showFamily, setShowFamily] = useState(false)
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -99,7 +101,13 @@ export default function App() {
     add: 'Record an expense',
     list: 'Entries',
     import: 'Import statement',
-    reports: showNutrition ? 'Nutrition guide' : showDeals ? 'Shopping insights' : 'Reports',
+    reports: showFamily
+      ? 'Household'
+      : showNutrition
+        ? 'Nutrition guide'
+        : showDeals
+          ? 'Shopping insights'
+          : 'Reports',
     settings: showWishlist ? 'Wish list' : 'Settings',
   }
 
@@ -147,8 +155,13 @@ export default function App() {
           {tab === 'list' && <ListScreen onOpen={setSelected} />}
           {tab === 'import' && <ImportScreen onToast={showToast} onDone={() => setTab('list')} />}
           {tab === 'reports' &&
-            (showNutrition ? (
-              <NutritionScreen onBack={() => setShowNutrition(false)} />
+            (showFamily ? (
+              <FamilyScreen onToast={showToast} onBack={() => setShowFamily(false)} />
+            ) : showNutrition ? (
+              <NutritionScreen
+                onBack={() => setShowNutrition(false)}
+                onOpenFamily={() => setShowFamily(true)}
+              />
             ) : showDeals ? (
               <DealsScreen
                 onBack={() => setShowDeals(false)}
@@ -183,6 +196,7 @@ export default function App() {
               if (item.id !== 'reports') {
                 setShowDeals(false)
                 setShowNutrition(false)
+                setShowFamily(false)
               }
               setTab(item.id)
             }}
