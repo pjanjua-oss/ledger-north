@@ -1,4 +1,9 @@
-# Builds the expense tracker and publishes it to GitHub Pages.
+# Builds the Expense Tracker and publishes it to a gh-pages branch.
+#
+# This targets the classic "Deploy from a branch" Pages setup rather than the
+# newer "GitHub Actions" source, because that is what this repository's Pages
+# settings offer. The job pushes the built site to gh-pages; Pages then serves
+# that branch.
 #
 # GitHub Pages serves a project site from https://<user>.github.io/<repo>/, a
 # sub-path rather than a domain root, so BASE_PATH is passed to the build and
@@ -12,20 +17,17 @@ on:
   # Lets you re-publish from the Actions tab without pushing a commit.
   workflow_dispatch:
 
-# Pages needs these; the default token is read-only.
+# Pushing the built site needs write access to the repository contents.
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
-# Never let two deploys race. In-progress runs finish rather than being killed,
-# so a half-published site is not left behind.
+# Never let two deploys race.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,18 +46,13 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          # Without .nojekyll, Pages runs the output through Jekyll, which
+          # silently drops files and folders beginning with an underscore.
+          enable_jekyll: false
+          commit_message: 'Deploy ${{ github.sha }}'
