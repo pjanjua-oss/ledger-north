@@ -16,14 +16,18 @@ $icon = Join-Path $projectDir 'public\icons\app.ico'
 
 $shortcuts = @(
     @{
-        Name   = 'Expense Tracker.lnk'
-        Target = Join-Path $projectDir 'Start Expense Tracker.bat'
-        Note   = 'Run the Personnel Expense Tracker on this PC'
+        Name        = 'Expense Tracker.lnk'
+        Target      = Join-Path $projectDir 'Start Expense Tracker.bat'
+        Note        = 'Run the Personnel Expense Tracker on this PC'
+        WindowStyle = 7
     },
     @{
-        Name   = 'Expense Tracker (iPhone).lnk'
-        Target = Join-Path $projectDir 'Start for iPhone.bat'
-        Note   = 'Serve the Expense Tracker over HTTPS so an iPhone can install it'
+        # The iPhone launcher prints the address you need to type into Safari,
+        # so this one has to stay visible.
+        Name        = 'Expense Tracker (iPhone).lnk'
+        Target      = Join-Path $projectDir 'Start for iPhone.bat'
+        Note        = 'Serve the Expense Tracker over HTTPS so an iPhone can install it'
+        WindowStyle = 1
     }
 )
 
@@ -40,6 +44,9 @@ foreach ($item in $shortcuts) {
     $link.WorkingDirectory = $projectDir
     $link.Description = $item.Note
     if (Test-Path $icon) { $link.IconLocation = "$icon,0" }
+    # 7 = minimised. The console is the app's engine and its stop button, so it
+    # has to stay running, but nobody needs to look at it.
+    $link.WindowStyle = $item.WindowStyle
     $link.Save()
 
     Write-Host "  Created  $path"

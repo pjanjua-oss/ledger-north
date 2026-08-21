@@ -6,9 +6,9 @@ server, no account, and no network call at runtime.
 
 ## Running it
 
-Double-click **Expense Tracker** on the Desktop — it installs dependencies on first run,
-starts the server, and opens the app in your browser. Leave the window open while you use
-it; closing it stops the server.
+Double-click **Expense Tracker** on the Desktop. The app opens in its own window — no
+address bar, no tabs — and a minimised console sits in the taskbar behind it. That console
+is the server: leave it running, and close it when you want to stop the app.
 
 If the Desktop shortcuts are missing, `npm run shortcuts` recreates them. They point at
 **`Start Expense Tracker.bat`** and **`Start for iPhone.bat`** in this folder, which work

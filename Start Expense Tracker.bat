@@ -20,16 +20,19 @@ if not exist "node_modules\.bin\vite.cmd" (
 
 echo.
 echo   Personnel Expense Tracker
-echo   -------------------------------------------
-echo   Opening http://localhost:5180 in your browser.
+echo   ---------------------------------------------------
+echo   The app is opening in its own window.
 echo.
-echo   Keep this window open while you use the app.
-echo   Press Ctrl+C, or just close this window, to stop.
+echo   THIS WINDOW IS THE APP'S ENGINE. Minimise it, but
+echo   leave it running. Closing it shuts the app down.
 echo.
 
-rem --open lets Vite launch the browser once the port is actually listening,
-rem which beats guessing with a sleep.
-call npm run dev -- --open
+rem Opening the browser is delegated to a helper that waits for the port and
+rem then launches a chrome-less app window; Vite's own --open would drop the app
+rem into a tab with an address bar.
+start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0scripts\open-app.ps1"
+
+call npm run dev
 
 echo.
 echo   Server stopped.
