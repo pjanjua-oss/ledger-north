@@ -8,6 +8,7 @@ import { ImportScreen } from './screens/ImportScreen'
 import { ListScreen } from './screens/ListScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import logoUrl from './assets/logo.svg'
 import type { Entry } from './domain/types'
 
 type Tab = 'add' | 'list' | 'import' | 'reports' | 'settings'
@@ -117,12 +118,15 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div>
-          <h1>{heading[tab]}</h1>
-          <p className="sub">
-            {monthLabel(thisMonth)} · {money(monthTotal)}
-            {entries.length ? ` · ${entries.length} total` : ''}
-          </p>
+        <div className="brand">
+          <img className="brand-mark" src={logoUrl} alt="" width={38} height={38} />
+          <div>
+            <h1>{heading[tab]}</h1>
+            <p className="sub">
+              {monthLabel(thisMonth)} · {money(monthTotal)}
+              {entries.length ? ` · ${entries.length} total` : ''}
+            </p>
+          </div>
         </div>
         {installEvent && (
           <button

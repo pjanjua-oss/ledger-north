@@ -9,27 +9,32 @@
 
 param(
     [string]$Url = 'http://localhost:5180',
-    [int]$TimeoutSeconds = 90
+    [int]$TimeoutSeconds = 90,
+    # Check once and give up immediately, rather than waiting for a server that
+    # is about to be started. The launcher uses this to answer "is it already
+    # running?" before deciding whether to start a second one.
+    [switch]$OnlyIfRunning
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
 
 # Poll rather than sleeping a fixed amount: a cold start after `npm install`
 # takes far longer than a warm one.
-$deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+$deadline = if ($OnlyIfRunning) { Get-Date } else { (Get-Date).AddSeconds($TimeoutSeconds) }
 $ready = $false
-while ((Get-Date) -lt $deadline) {
+do {
     try {
-        $response = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3
+        $response = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2
         if ($response.StatusCode -eq 200) { $ready = $true; break }
     } catch {
+        if ($OnlyIfRunning) { break }
         Start-Sleep -Milliseconds 400
     }
-}
+} while ((Get-Date) -lt $deadline)
 
 if (-not $ready) {
-    # The server never came up. Opening a browser at a dead port would only be
-    # confusing, so leave the console window to show whatever went wrong.
+    # Either the server never came up, or we were only asked to check. Opening a
+    # browser at a dead port would only be confusing, so report and stop.
     exit 1
 }
 

@@ -7,6 +7,12 @@ rem failure from `call npm`, because npm.cmd resets the code on its way out.
 setlocal
 cd /d "%~dp0"
 
+rem Already running? Just show the window. Without this, a second click hits
+rem strictPort, dies with "port 5180 is already in use", and looks broken even
+rem though the app is up and fine.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\open-app.ps1" -OnlyIfRunning
+if not errorlevel 1 exit /b 0
+
 where npm >nul 2>&1 || goto :nonode
 
 rem node_modules has no package.json of its own; the vite launcher is the thing

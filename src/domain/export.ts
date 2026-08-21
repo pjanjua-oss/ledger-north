@@ -122,6 +122,29 @@ export function prefetchPdfEngine(): void {
 }
 
 /**
+ * The icon as a data URL, for the report letterhead.
+ *
+ * It is read from the precached icon rather than bundled, so it still resolves
+ * offline. Any failure returns null and the report simply prints without it -
+ * a missing logo must never cost someone their export.
+ */
+async function logoDataUrl(): Promise<string | null> {
+  try {
+    const response = await fetch('/icons/logo-96.png')
+    if (!response.ok) return null
+    const blob = await response.blob()
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => resolve(null)
+      reader.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
+}
+
+/**
  * jsPDF and its html2canvas dependency are ~350 kB and only needed when someone
  * actually exports, so they load on demand rather than on app start.
  */
@@ -130,17 +153,23 @@ export async function buildPdf(
   range: DateRange,
   settings: Settings,
 ): Promise<Blob> {
-  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+  const [{ jsPDF }, { default: autoTable }, logo] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
+    logoDataUrl(),
   ])
   const totals = summarize(entries)
   const doc = new jsPDF({ unit: 'pt', format: 'letter' })
   const marginX = 40
 
+  if (logo) {
+    doc.addImage(logo, 'PNG', marginX, 34, 34, 34, undefined, 'MEDIUM')
+  }
+  const titleX = logo ? marginX + 46 : marginX
+
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16)
-  doc.text('Expense Report', marginX, 48)
+  doc.text('Expense Report', titleX, 48)
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10)
@@ -150,7 +179,7 @@ export async function buildPdf(
     `${formatDate(range.from)} to ${formatDate(range.to)}`,
     `${totals.count} ${totals.count === 1 ? 'entry' : 'entries'} - ${money(totals.total)} total`,
   ]
-  heading.forEach((line, index) => doc.text(line, marginX, 66 + index * 13))
+  heading.forEach((line, index) => doc.text(line, titleX, 66 + index * 13))
   doc.setTextColor(0)
 
   autoTable(doc, {
