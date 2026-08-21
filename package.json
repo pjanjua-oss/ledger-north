@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
     "dev:https": "node scripts/dev-https.mjs",
-    "preview:https": "node scripts/dev-https.mjs --preview"
+    "preview:https": "node scripts/dev-https.mjs --preview",
+    "shortcuts": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcuts.ps1"
   },
   "dependencies": {
     "jspdf": "^2.5.2",

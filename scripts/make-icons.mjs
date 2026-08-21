@@ -116,6 +116,36 @@ function drawIcon(size) {
   return pixels
 }
 
+/**
+ * Windows .ico, for the desktop shortcuts. Vista and later accept PNG payloads
+ * inside the container, so the same encoder covers both formats.
+ */
+function encodeIco(sizes) {
+  const images = sizes.map((size) => encodePng(size, drawIcon(size)))
+  const header = Buffer.alloc(6)
+  header.writeUInt16LE(0, 0) // reserved
+  header.writeUInt16LE(1, 2) // 1 = icon
+  header.writeUInt16LE(sizes.length, 4)
+
+  let offset = 6 + sizes.length * 16
+  const entries = sizes.map((size, index) => {
+    const entry = Buffer.alloc(16)
+    // A stored dimension of 0 means 256 - the format only has one byte for it.
+    entry[0] = size >= 256 ? 0 : size
+    entry[1] = size >= 256 ? 0 : size
+    entry[2] = 0 // palette size, 0 for truecolour
+    entry[3] = 0 // reserved
+    entry.writeUInt16LE(1, 4) // colour planes
+    entry.writeUInt16LE(32, 6) // bits per pixel
+    entry.writeUInt32LE(images[index].length, 8)
+    entry.writeUInt32LE(offset, 12)
+    offset += images[index].length
+    return entry
+  })
+
+  return Buffer.concat([header, ...entries, ...images])
+}
+
 mkdirSync(OUT_DIR, { recursive: true })
 for (const [name, size] of [
   ['icon-192.png', 192],
@@ -125,3 +155,6 @@ for (const [name, size] of [
   writeFileSync(resolve(OUT_DIR, name), encodePng(size, drawIcon(size)))
   console.log(`wrote ${name} (${size}x${size})`)
 }
+
+writeFileSync(resolve(OUT_DIR, 'app.ico'), encodeIco([256, 48, 32, 16]))
+console.log('wrote app.ico (256, 48, 32, 16)')
