@@ -17,6 +17,11 @@ if not exist "node_modules\.bin\vite.cmd" (
 )
 
 echo.
+echo   Building the app for your phone. Takes about 15 seconds.
+echo.
+call npm run build || goto :buildfailed
+
+echo.
 echo   Personnel Expense Tracker - iPhone mode
 echo   -------------------------------------------
 echo   The https:// address for your phone is printed below.
@@ -31,7 +36,10 @@ echo   Your PC and phone must be on the same Wi-Fi, and this
 echo   window must stay open.
 echo.
 
-call npm run dev:https
+rem preview, not dev: this serves the real build with a real service worker,
+rem which is what makes the installed app work offline and survive the PC
+rem being switched off mid-session.
+call npm run preview:https
 
 echo.
 echo   Server stopped.
@@ -49,6 +57,13 @@ exit /b 1
 :installfailed
 echo.
 echo   Installing dependencies failed. Check the messages above.
+echo.
+pause
+exit /b 1
+
+:buildfailed
+echo.
+echo   The build failed. Check the messages above.
 echo.
 pause
 exit /b 1
