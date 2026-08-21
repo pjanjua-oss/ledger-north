@@ -31,12 +31,23 @@ export interface DateOptions {
 }
 
 export function parseDate(input: string, options: DateOptions = {}): string | null {
-  const text = input.trim().replace(/[.]/g, '').toLowerCase()
+  const text = input
+    .trim()
+    .toLowerCase()
+    // A period between digits is a separator (03.08.2026); elsewhere it is the
+    // full stop in an abbreviated month ("aug."), which should just go.
+    .replace(/(\d)\.(?=\d)/g, '$1/')
+    .replace(/\./g, '')
   if (!text) return null
 
   // 2026-08-21 or 2026/08/21
   const isoMatch = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/)
   if (isoMatch) return iso(+isoMatch[1], +isoMatch[2], +isoMatch[3])
+
+  // 20260821, written unseparated by BMO among others. Anchored to a plausible
+  // century so account and reference numbers cannot masquerade as dates.
+  const packed = text.match(/^((?:19|20)\d{2})(\d{2})(\d{2})$/)
+  if (packed) return iso(+packed[1], +packed[2], +packed[3])
 
   // 21/08/2026, 08/21/26, 21-08-2026
   const numeric = text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/)

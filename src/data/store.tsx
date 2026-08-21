@@ -70,6 +70,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [learned],
   )
 
+  const importEntries = useCallback(
+    async (incoming: Entry[], teach: { merchant: string; categoryId: string }[]) => {
+      await Promise.all(incoming.map((entry) => entriesRepo.put(entry)))
+
+      // Only merchants the user actually re-categorized during review are worth
+      // learning from. Folding in every accepted suggestion would let one
+      // import's guesses harden into rules across the whole merchant table.
+      let updatedLearned = learned
+      for (const lesson of teach) {
+        updatedLearned = learnFrom(updatedLearned, lesson.merchant, lesson.categoryId)
+      }
+      const dirty = updatedLearned.filter((rule) => !learned.includes(rule))
+      if (dirty.length) {
+        await Promise.all(dirty.map((rule) => learnedRepo.put(rule)))
+        setLearned(updatedLearned)
+      }
+
+      setEntries((current) =>
+        [...incoming, ...current].sort((a, b) =>
+          a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date),
+        ),
+      )
+    },
+    [learned],
+  )
+
   const deleteEntry = useCallback(
     async (id: string) => {
       const target = entries.find((entry) => entry.id === id)
@@ -94,8 +120,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ ready, entries, learned, settings, saveEntry, deleteEntry, updateSettings, forgetRule, reload }),
-    [ready, entries, learned, settings, saveEntry, deleteEntry, updateSettings, forgetRule, reload],
+    () => ({ ready, entries, learned, settings, saveEntry, importEntries, deleteEntry, updateSettings, forgetRule, reload }),
+    [ready, entries, learned, settings, saveEntry, importEntries, deleteEntry, updateSettings, forgetRule, reload],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

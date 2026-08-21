@@ -7,6 +7,10 @@ export interface StoreValue {
   learned: LearnedRule[]
   settings: Settings
   saveEntry: (entry: Entry, receipt?: Blob | null) => Promise<void>
+  importEntries: (
+    entries: Entry[],
+    teach: { merchant: string; categoryId: string }[],
+  ) => Promise<void>
   deleteEntry: (id: string) => Promise<void>
   updateSettings: (patch: Partial<Settings>) => Promise<void>
   forgetRule: (key: string) => Promise<void>

@@ -4,16 +4,18 @@ import { useStore } from './data/storeContext'
 import { money, monthLabel, todayISO } from './domain/money'
 import { ensurePersistentStorage, isIOSSafari, isStandalone } from './lib/platform'
 import { AddScreen } from './screens/AddScreen'
+import { ImportScreen } from './screens/ImportScreen'
 import { ListScreen } from './screens/ListScreen'
 import { ReportsScreen } from './screens/ReportsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import type { Entry } from './domain/types'
 
-type Tab = 'add' | 'list' | 'reports' | 'settings'
+type Tab = 'add' | 'list' | 'import' | 'reports' | 'settings'
 
 const TABS: { id: Tab; label: string; glyph: string }[] = [
   { id: 'add', label: 'Add', glyph: '➕' },
   { id: 'list', label: 'Entries', glyph: '🧾' },
+  { id: 'import', label: 'Import', glyph: '📥' },
   { id: 'reports', label: 'Reports', glyph: '📊' },
   { id: 'settings', label: 'Settings', glyph: '⚙️' },
 ]
@@ -107,6 +109,7 @@ export default function App() {
   const heading: Record<Tab, string> = {
     add: 'Record an expense',
     list: 'Entries',
+    import: 'Import statement',
     reports: 'Reports',
     settings: 'Settings',
   }
@@ -164,6 +167,7 @@ export default function App() {
         <>
           {tab === 'add' && <AddScreen onSaved={showToast} />}
           {tab === 'list' && <ListScreen onOpen={setSelected} />}
+          {tab === 'import' && <ImportScreen onToast={showToast} onDone={() => setTab('list')} />}
           {tab === 'reports' && <ReportsScreen onToast={showToast} />}
           {tab === 'settings' && <SettingsScreen onToast={showToast} />}
         </>

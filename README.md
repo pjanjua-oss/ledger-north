@@ -99,6 +99,39 @@ The fingerprint strips terminal noise before matching, so `Joe's Corner Store`,
 The suggestion follows you as you type and stops the moment you pick a category yourself.
 Everything the device has learned is listed in Settings, where you can forget any rule.
 
+## Importing statements
+
+The **Import** tab takes a CSV or PDF from a bank or credit card, categorizes every
+transaction, and shows the list for review before anything is written.
+
+**CSV is exact.** There is no standard bank CSV, so rather than matching known banks the
+parser reads the shape of the file: it finds the rows that look like transactions and works
+out which column is which from the data. Verified against the layouts RBC, TD, CIBC, BMO,
+and Scotiabank actually emit — headers or none, preamble junk lines, descriptions split
+across two columns, single signed amounts or separate debit/credit columns, comma decimals,
+and `DD/MM` versus `MM/DD` dates.
+
+**PDF is best-effort.** A PDF stores glyphs at coordinates, not tables, so rows are
+reconstructed by grouping text into visual lines and reading each one. The usual
+"date, description, amount, balance" layout parses correctly, including telling the amount
+apart from the running balance and picking up the year from the statement header. Unusual
+layouts may not, and a scanned statement contains no text at all — the app says so rather
+than importing nothing silently. What the parser had to assume is stated on screen every
+time.
+
+Before anything is imported:
+
+- **Deposits and refunds** are detected and left unselected — money in is not an expense.
+- **Duplicates** are matched against the ledger on date, amount, and merchant fingerprint,
+  so re-importing an overlapping date range doesn't double up.
+- **Tax treatment** is set once for the batch: province, tax-included or not, and whether
+  to split out GST/HST at all.
+- **Categories** are pre-filled and editable per row.
+
+Imported rows are marked as machine-categorized, so they appear under the **Needs review**
+filter until you confirm them. Only categories you change during review are learned from —
+accepting a batch of guesses does not harden them into rules.
+
 ## Exports
 
 - **CSV** — one row per entry with the full tax split, for a bookkeeper or a spreadsheet.
@@ -116,8 +149,9 @@ week.
 ```
 src/
   domain/      types, tax split, categories, the categorizer, reporting, exports
+  domain/import/  CSV and PDF statement parsing, auto-categorized candidates
   data/        IndexedDB repositories and the React store
-  screens/     Add, Entries, Reports, Settings
+  screens/     Add, Entries, Import, Reports, Settings
   components/  category picker, receipt field, entry detail sheet
   lib/         image compression, backup/restore, iOS capability checks
 scripts/       PNG icon generator (no image dependency), HTTPS dev server

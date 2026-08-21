@@ -49,9 +49,12 @@ const RULES: KeywordRule[] = [
   // Travel
   { categoryId: 'airfare', confidence: 0.95, terms: ['air canada', 'westjet', 'porter airlines', 'flair air', 'lynx air', 'air transat', 'expedia', 'kayak', 'aircanada', 'united airlines', 'delta air', 'american airlines', 'airline', 'airport improvement'] },
   { categoryId: 'hotel', confidence: 0.94, terms: ['marriott', 'hilton', 'holiday inn', 'best western', 'fairmont', 'delta hotel', 'sheraton', 'westin', 'hyatt', 'four seasons', 'airbnb', 'booking.com', 'hotels.com', 'motel', 'hostel', 'inn &', ' hotel', 'hotel '] },
-  { categoryId: 'taxi', confidence: 0.93, terms: ['uber trip', 'uber *trip', 'lyft', 'taxi', 'beck taxi', 'co-op cabs', 'diamond taxi', 'yellow cab', 'limo', 'ride share'] },
+  // Card terminals write Uber as "UBER CANADA/UBERTRIP" or "UBER CANADA/UBEREATS";
+  // the food one is listed under meals with a longer term so it wins the
+  // longest-match sort against the generic "uber canada".
+  { categoryId: 'taxi', confidence: 0.93, terms: ['uber canada/ubertrip', 'ubertrip', 'uber trip', 'uber *trip', 'uber canada', 'uber bv', 'lyft', 'taxi', 'beck taxi', 'co-op cabs', 'diamond taxi', 'yellow cab', 'limo', 'ride share'] },
   { categoryId: 'transit', confidence: 0.92, terms: ['via rail', 'go transit', 'presto', 'ttc', 'oc transpo', 'translink', 'stm ', 'exo ', 'compass card', 'amtrak', 'greyhound', 'megabus', 'flixbus'] },
-  { categoryId: 'meals', confidence: 0.9, terms: ['tim hortons', 'starbucks', 'mcdonald', 'subway', 'a&w', 'wendy', 'burger king', 'harvey', 'swiss chalet', 'boston pizza', 'the keg', 'earls', 'cactus club', 'moxies', 'kelsey', 'montana', 'st-hubert', 'pizza', 'sushi', 'restaurant', 'resto', 'bistro', 'cafe', 'café', 'coffee', 'bar &', 'pub', 'grill', 'kitchen', 'doordash', 'uber eats', 'ubereats', 'skipthedishes', 'skip the dishes', 'foodora', 'catering', 'bakery', 'deli', 'diner', 'tavern', 'brewery', 'lcbo', 'beer store', 'saq'] },
+  { categoryId: 'meals', confidence: 0.9, terms: ['tim hortons', 'starbucks', 'mcdonald', 'subway', 'a&w', 'wendy', 'burger king', 'harvey', 'swiss chalet', 'boston pizza', 'the keg', 'earls', 'cactus club', 'moxies', 'kelsey', 'montana', 'st-hubert', 'pizza', 'sushi', 'restaurant', 'resto', 'bistro', 'cafe', 'café', 'coffee', 'bar &', 'pub', 'grill', 'kitchen', 'doordash', 'uber canada/ubereats', 'uber *eats', 'uber eats', 'ubereats', 'skipthedishes', 'skip the dishes', 'foodora', 'catering', 'bakery', 'deli', 'diner', 'tavern', 'brewery', 'lcbo', 'beer store', 'saq'] },
 
   // Vehicle
   { categoryId: 'fuel', confidence: 0.94, terms: ['petro-canada', 'petro canada', 'petrocan', 'esso', 'shell', 'husky', 'chevron', 'ultramar', 'irving oil', 'mobil', 'pioneer energy', 'canadian tire gas', 'costco gas', 'circle k', 'couche-tard', 'gas bar', 'fuel stop', 'flying j', 'supercharger', 'ev charge', 'chargepoint', 'flo network'] },
