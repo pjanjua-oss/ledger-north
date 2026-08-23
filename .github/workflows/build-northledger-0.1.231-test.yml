@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - build/northledger-0.1.231-test
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -18,19 +21,19 @@ jobs:
       - name: Checkout build branch
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: build-src/package-lock.json
-
       - name: Extract North Ledger 0.1.231 source
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build-src | Out-Null
           Expand-Archive -Path payload/NorthLedger-0.1.231-windows-source.zip -DestinationPath build-src -Force
           Get-ChildItem build-src
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: build-src/package-lock.json
 
       - name: Install dependencies
         working-directory: build-src
