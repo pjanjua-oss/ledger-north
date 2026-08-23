@@ -1,0 +1,71 @@
+name: Build North Ledger 0.1.231 TEST EXE
+
+on:
+  push:
+    branches:
+      - build/northledger-0.1.231-test
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout build branch
+        uses: actions/checkout@v4
+
+      - name: Extract North Ledger 0.1.231 source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build-src | Out-Null
+          Expand-Archive -Path payload/NorthLedger-0.1.231-windows-source.zip -DestinationPath build-src -Force
+          Get-ChildItem build-src
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: build-src/package-lock.json
+
+      - name: Install dependencies
+        working-directory: build-src
+        run: npm ci
+
+      - name: Rebuild native SQLite for Electron
+        working-directory: build-src
+        run: npm run rebuild
+
+      - name: Run automated tests
+        working-directory: build-src
+        run: npm test
+
+      - name: Build application
+        working-directory: build-src
+        run: npm run build
+
+      - name: Build Windows NSIS installer
+        working-directory: build-src
+        run: npm run dist:win
+
+      - name: Locate installer
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path build-src -Recurse -Filter *.exe | Select-Object FullName,Length
+
+      - name: Upload North Ledger TEST installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: North-Ledger-Ultimate-TEST-0.1.231-Windows
+          path: |
+            build-src/release/**/*.exe
+            build-src/release/**/*.yml
+          if-no-files-found: error
+          retention-days: 30
